@@ -1,0 +1,3308 @@
+<!DOCTYPE html>
+<html lang="sk">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <meta name="theme-color" content="#07050f">
+  <meta name="description" content="GROOVE TRANSFER – Priamy P2P prenos veľkých súborov medzi telefónom a počítačom cez WebRTC.">
+  <title>GROOVE TRANSFER – Phone to PC</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+
+  <!-- Overené produkčné knižnice cez CDN (PeerJS 1.5.5, QRCode.js 1.0.0, html5-qrcode 2.3.9) -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/peerjs/1.5.5/peerjs.min.js" defer></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js" defer></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/html5-qrcode/2.3.9/html5-qrcode.min.js" defer></script>
+
+  <style>
+    :root {
+      --bg-base: #05040a;
+      --bg-deep-purple: #120924;
+      --bg-deep-blue: #09132c;
+      --panel-bg: rgba(16, 12, 32, 0.72);
+      --panel-bg-strong: rgba(20, 15, 40, 0.88);
+      --panel-border: rgba(168, 85, 247, 0.24);
+      --panel-border-hover: rgba(192, 132, 252, 0.55);
+      --neon-purple: #a855f7;
+      --neon-magenta: #d946ef;
+      --neon-indigo: #6366f1;
+      --neon-cyan: #22d3ee;
+      --success: #10b981;
+      --warning: #f59e0b;
+      --danger: #ef4444;
+      --text-primary: #f8fafc;
+      --text-secondary: #a1a1aa;
+      --text-muted: #71717a;
+      --radius-lg: 20px;
+      --radius-md: 14px;
+      --radius-sm: 10px;
+      --shadow-neon: 0 0 32px rgba(168, 85, 247, 0.22);
+      --transition: all 0.24s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html, body {
+      min-height: 100%;
+      background-color: var(--bg-base);
+      color: var(--text-primary);
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+      overflow-x: hidden;
+    }
+
+    /* Dynamické pozadie s fialovými a tmavomodrými žiarami */
+    .ambient-bg {
+      position: fixed;
+      inset: 0;
+      z-index: 0;
+      pointer-events: none;
+      background:
+        radial-gradient(circle at 15% 15%, rgba(124, 58, 237, 0.22) 0%, transparent 45%),
+        radial-gradient(circle at 85% 20%, rgba(30, 58, 138, 0.28) 0%, transparent 45%),
+        radial-gradient(circle at 50% 90%, rgba(192, 38, 211, 0.14) 0%, transparent 50%),
+        linear-gradient(160deg, #040308 0%, #090616 50%, #050a18 100%);
+    }
+
+    .grid-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 0;
+      pointer-events: none;
+      background-image:
+        linear-gradient(rgba(168, 85, 247, 0.04) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(168, 85, 247, 0.04) 1px, transparent 1px);
+      background-size: 40px 40px;
+      mask-image: radial-gradient(ellipse at center, black 40%, transparent 90%);
+    }
+
+    .app-shell {
+      position: relative;
+      z-index: 1;
+      max-width: 1220px;
+      margin: 0 auto;
+      padding: 20px 18px 48px;
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+    }
+
+    /* Sklenené panely */
+    .glass-panel {
+      background: var(--panel-bg);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      border: 1px solid var(--panel-border);
+      border-radius: var(--radius-lg);
+      box-shadow: 0 12px 40px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.06);
+      transition: var(--transition);
+    }
+
+    /* Hlavička */
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 14px;
+      padding: 16px 22px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .brand-logo {
+      width: 46px;
+      height: 46px;
+      border-radius: 14px;
+      background: linear-gradient(135deg, #7c3aed 0%, #c026d3 55%, #2563eb 100%);
+      display: grid;
+      place-items: center;
+      box-shadow: 0 0 24px rgba(168, 85, 247, 0.5);
+      flex-shrink: 0;
+    }
+
+    .brand-logo svg {
+      width: 26px;
+      height: 26px;
+      color: #fff;
+    }
+
+    .brand-text h1 {
+      font-size: 1.35rem;
+      font-weight: 800;
+      letter-spacing: 0.06em;
+      background: linear-gradient(90deg, #ffffff 0%, #e9d5ff 50%, #c084fc 100%);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+      line-height: 1.15;
+    }
+
+    .brand-text p {
+      font-size: 0.72rem;
+      font-weight: 700;
+      letter-spacing: 0.22em;
+      color: var(--neon-purple);
+      margin-top: 2px;
+    }
+
+    .topbar-controls {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    /* Stav pripojenia */
+    .status-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 9px;
+      padding: 8px 15px;
+      border-radius: 999px;
+      font-size: 0.8rem;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      background: rgba(12, 10, 24, 0.85);
+      transition: var(--transition);
+    }
+
+    .status-dot {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      background: var(--text-muted);
+      box-shadow: 0 0 0 0 rgba(168, 85, 247, 0);
+    }
+
+    .status-pill[data-state="disconnected"] .status-dot { background: #71717a; }
+    .status-pill[data-state="waiting"] { border-color: rgba(168, 85, 247, 0.45); color: #e9d5ff; }
+    .status-pill[data-state="waiting"] .status-dot {
+      background: var(--neon-purple);
+      animation: pulse-purple 1.6s infinite;
+    }
+    .status-pill[data-state="connecting"] { border-color: rgba(245, 158, 11, 0.5); color: #fde68a; }
+    .status-pill[data-state="connecting"] .status-dot {
+      background: var(--warning);
+      animation: pulse-amber 1.1s infinite;
+    }
+    .status-pill[data-state="connected"] {
+      border-color: rgba(16, 185, 129, 0.55);
+      background: rgba(6, 78, 59, 0.35);
+      color: #6ee7b7;
+      box-shadow: 0 0 20px rgba(16, 185, 129, 0.2);
+    }
+    .status-pill[data-state="connected"] .status-dot {
+      background: var(--success);
+      box-shadow: 0 0 10px var(--success);
+    }
+    .status-pill[data-state="error"] { border-color: rgba(239, 68, 68, 0.55); color: #fca5a5; }
+    .status-pill[data-state="error"] .status-dot { background: var(--danger); }
+
+    @keyframes pulse-purple {
+      0% { box-shadow: 0 0 0 0 rgba(168, 85, 247, 0.7); }
+      70% { box-shadow: 0 0 0 9px rgba(168, 85, 247, 0); }
+      100% { box-shadow: 0 0 0 0 rgba(168, 85, 247, 0); }
+    }
+
+    @keyframes pulse-amber {
+      0% { box-shadow: 0 0 0 0 rgba(245, 158, 11, 0.7); }
+      70% { box-shadow: 0 0 0 9px rgba(245, 158, 11, 0); }
+      100% { box-shadow: 0 0 0 0 rgba(245, 158, 11, 0); }
+    }
+
+    /* Tlačidlá */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 10px 16px;
+      border-radius: var(--radius-sm);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      background: rgba(255, 255, 255, 0.05);
+      color: var(--text-primary);
+      font-family: inherit;
+      font-size: 0.875rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: var(--transition);
+      text-decoration: none;
+      white-space: nowrap;
+    }
+
+    .btn:hover:not(:disabled) {
+      background: rgba(168, 85, 247, 0.16);
+      border-color: var(--panel-border-hover);
+      transform: translateY(-1px);
+    }
+
+    .btn:active:not(:disabled) {
+      transform: translateY(0);
+    }
+
+    .btn:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
+    .btn svg {
+      width: 18px;
+      height: 18px;
+      flex-shrink: 0;
+    }
+
+    .btn-primary {
+      background: linear-gradient(135deg, #7c3aed 0%, #a855f7 55%, #c026d3 100%);
+      border-color: rgba(217, 70, 239, 0.5);
+      box-shadow: 0 4px 20px rgba(168, 85, 247, 0.35);
+    }
+
+    .btn-primary:hover:not(:disabled) {
+      background: linear-gradient(135deg, #8b5cf6 0%, #c026d3 100%);
+      box-shadow: 0 6px 26px rgba(192, 38, 211, 0.5);
+    }
+
+    .btn-blue {
+      background: linear-gradient(135deg, #1d4ed8 0%, #4f46e5 100%);
+      border-color: rgba(99, 102, 241, 0.5);
+      box-shadow: 0 4px 20px rgba(59, 130, 246, 0.3);
+    }
+
+    .btn-blue:hover:not(:disabled) {
+      background: linear-gradient(135deg, #2563eb 0%, #6366f1 100%);
+      box-shadow: 0 6px 26px rgba(99, 102, 241, 0.45);
+    }
+
+    .btn-danger {
+      background: rgba(239, 68, 68, 0.14);
+      border-color: rgba(239, 68, 68, 0.42);
+      color: #fca5a5;
+    }
+
+    .btn-danger:hover:not(:disabled) {
+      background: rgba(239, 68, 68, 0.28);
+      border-color: rgba(239, 68, 68, 0.75);
+      color: #ffffff;
+    }
+
+    .btn-sm {
+      padding: 7px 12px;
+      font-size: 0.78rem;
+      border-radius: 8px;
+    }
+
+    /* Upozornenie pre HTTPS */
+    .security-banner {
+      display: none;
+      padding: 12px 18px;
+      border-radius: var(--radius-md);
+      background: rgba(245, 158, 11, 0.14);
+      border: 1px solid rgba(245, 158, 11, 0.45);
+      color: #fde68a;
+      font-size: 0.85rem;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .security-banner.visible { display: flex; }
+
+    /* Hlavné akčné karty: ODOSIELAŤ / PRIJÍMAŤ */
+    .mode-selector {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 16px;
+    }
+
+    .mode-card {
+      position: relative;
+      overflow: hidden;
+      padding: 24px 22px;
+      border-radius: var(--radius-lg);
+      border: 1px solid var(--panel-border);
+      background: linear-gradient(145deg, rgba(22, 13, 44, 0.82) 0%, rgba(10, 16, 40, 0.82) 100%);
+      cursor: pointer;
+      text-align: left;
+      color: var(--text-primary);
+      display: flex;
+      align-items: center;
+      gap: 18px;
+      transition: var(--transition);
+      font-family: inherit;
+    }
+
+    .mode-card::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: radial-gradient(circle at top right, rgba(168, 85, 247, 0.18), transparent 60%);
+      opacity: 0;
+      transition: var(--transition);
+    }
+
+    .mode-card:hover {
+      border-color: var(--neon-purple);
+      transform: translateY(-2px);
+      box-shadow: var(--shadow-neon);
+    }
+
+    .mode-card:hover::after,
+    .mode-card.active::after {
+      opacity: 1;
+    }
+
+    .mode-card.active {
+      border-color: var(--neon-magenta);
+      box-shadow: 0 0 34px rgba(192, 38, 211, 0.28), inset 0 0 0 1px rgba(217, 70, 239, 0.35);
+    }
+
+    .mode-icon {
+      width: 56px;
+      height: 56px;
+      border-radius: 16px;
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+      position: relative;
+      z-index: 1;
+    }
+
+    .mode-icon.send {
+      background: linear-gradient(135deg, rgba(168, 85, 247, 0.28), rgba(217, 70, 239, 0.22));
+      border: 1px solid rgba(192, 132, 252, 0.4);
+      color: #e879f9;
+    }
+
+    .mode-icon.receive {
+      background: linear-gradient(135deg, rgba(59, 130, 246, 0.28), rgba(99, 102, 241, 0.22));
+      border: 1px solid rgba(129, 140, 248, 0.4);
+      color: #60a5fa;
+    }
+
+    .mode-icon svg {
+      width: 28px;
+      height: 28px;
+    }
+
+    .mode-info {
+      position: relative;
+      z-index: 1;
+    }
+
+    .mode-info h2 {
+      font-size: 1.08rem;
+      font-weight: 800;
+      letter-spacing: 0.04em;
+    }
+
+    .mode-info p {
+      font-size: 0.84rem;
+      color: var(--text-secondary);
+      margin-top: 4px;
+    }
+
+    /* Hlavný pracovný priestor */
+    .workspace-grid {
+      display: grid;
+      grid-template-columns: 390px minmax(0, 1fr);
+      gap: 20px;
+      align-items: start;
+    }
+
+    .panel-section {
+      padding: 22px;
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+    }
+
+    .section-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .section-title {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 0.96rem;
+      font-weight: 700;
+      letter-spacing: 0.03em;
+      text-transform: uppercase;
+      color: #e9d5ff;
+    }
+
+    .section-title svg {
+      width: 19px;
+      height: 19px;
+      color: var(--neon-purple);
+    }
+
+    /* Prepínač párovania */
+    .pair-tabs {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px;
+      padding: 5px;
+      background: rgba(5, 4, 12, 0.72);
+      border-radius: 12px;
+      border: 1px solid rgba(255, 255, 255, 0.08);
+    }
+
+    .pair-tab {
+      padding: 9px 10px;
+      border-radius: 9px;
+      border: none;
+      background: transparent;
+      color: var(--text-secondary);
+      font-family: inherit;
+      font-size: 0.82rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: var(--transition);
+    }
+
+    .pair-tab.active {
+      background: linear-gradient(135deg, rgba(124, 58, 237, 0.55), rgba(192, 38, 211, 0.45));
+      color: #ffffff;
+      box-shadow: 0 2px 12px rgba(168, 85, 247, 0.3);
+    }
+
+    /* QR kód box */
+    .qr-card {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 14px;
+      padding: 18px;
+      border-radius: var(--radius-md);
+      background: rgba(8, 6, 18, 0.65);
+      border: 1px solid rgba(168, 85, 247, 0.2);
+    }
+
+    .qr-frame {
+      background: #ffffff;
+      padding: 14px;
+      border-radius: 16px;
+      box-shadow: 0 0 30px rgba(168, 85, 247, 0.25);
+      min-width: 212px;
+      min-height: 212px;
+      display: grid;
+      place-items: center;
+    }
+
+    .qr-placeholder {
+      color: #52525b;
+      font-size: 0.82rem;
+      text-align: center;
+      max-width: 170px;
+      font-weight: 600;
+    }
+
+    .code-display {
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .code-label {
+      font-size: 0.74rem;
+      text-transform: uppercase;
+      letter-spacing: 0.14em;
+      color: var(--text-secondary);
+      font-weight: 700;
+    }
+
+    .pairing-code-box {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 10px 14px;
+      border-radius: 12px;
+      background: rgba(18, 13, 36, 0.9);
+      border: 1px solid rgba(168, 85, 247, 0.4);
+    }
+
+    .pairing-code-value {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 1.32rem;
+      font-weight: 700;
+      letter-spacing: 0.14em;
+      color: #f0abfc;
+      text-shadow: 0 0 12px rgba(217, 70, 239, 0.45);
+    }
+
+    /* Zadanie kódu a QR skener */
+    .join-card {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .input-group {
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+    }
+
+    .input-group label {
+      font-size: 0.78rem;
+      font-weight: 600;
+      color: var(--text-secondary);
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+    }
+
+    .code-input-row {
+      display: flex;
+      gap: 8px;
+    }
+
+    .text-input {
+      width: 100%;
+      padding: 11px 14px;
+      border-radius: 11px;
+      border: 1px solid rgba(168, 85, 247, 0.32);
+      background: rgba(8, 6, 18, 0.85);
+      color: var(--text-primary);
+      font-family: inherit;
+      font-size: 0.95rem;
+      outline: none;
+      transition: var(--transition);
+    }
+
+    .text-input:focus {
+      border-color: var(--neon-magenta);
+      box-shadow: 0 0 0 3px rgba(192, 38, 211, 0.2);
+    }
+
+    .text-input.mono {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 1.08rem;
+      font-weight: 700;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+    }
+
+    .scanner-box {
+      border-radius: 14px;
+      overflow: hidden;
+      border: 1px solid rgba(168, 85, 247, 0.35);
+      background: #040308;
+      display: none;
+    }
+
+    .scanner-box.active {
+      display: block;
+    }
+
+    #qr-reader {
+      width: 100%;
+    }
+
+    /* Karta pripojeného zariadenia */
+    .connected-peer-card {
+      display: none;
+      flex-direction: column;
+      gap: 14px;
+      padding: 18px;
+      border-radius: var(--radius-md);
+      background: linear-gradient(145deg, rgba(16, 185, 129, 0.12), rgba(16, 12, 36, 0.8));
+      border: 1px solid rgba(16, 185, 129, 0.42);
+    }
+
+    .connected-peer-card.visible {
+      display: flex;
+    }
+
+    .peer-meta {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .peer-avatar {
+      width: 44px;
+      height: 44px;
+      border-radius: 12px;
+      background: rgba(16, 185, 129, 0.2);
+      border: 1px solid rgba(16, 185, 129, 0.5);
+      display: grid;
+      place-items: center;
+      color: #34d399;
+      flex-shrink: 0;
+    }
+
+    .peer-details h3 {
+      font-size: 0.96rem;
+      font-weight: 700;
+    }
+
+    .peer-details p {
+      font-size: 0.78rem;
+      color: #a7f3d0;
+    }
+
+    .crypto-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 11px;
+      border-radius: 8px;
+      background: rgba(124, 58, 237, 0.2);
+      border: 1px solid rgba(168, 85, 247, 0.35);
+      color: #e9d5ff;
+      font-size: 0.76rem;
+      font-weight: 600;
+    }
+
+    /* Limity relácie */
+    .limits-bar {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      padding: 12px 14px;
+      border-radius: 12px;
+      background: rgba(9, 13, 30, 0.7);
+      border: 1px solid rgba(99, 102, 241, 0.25);
+    }
+
+    .limits-row {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.78rem;
+      color: var(--text-secondary);
+    }
+
+    .limits-row strong {
+      color: var(--text-primary);
+    }
+
+    .progress-track {
+      width: 100%;
+      height: 7px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.08);
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      height: 100%;
+      width: 0%;
+      border-radius: 999px;
+      background: linear-gradient(90deg, #6366f1 0%, #a855f7 55%, #ec4899 100%);
+      transition: width 0.2s ease;
+    }
+
+    /* Zóna výberu súborov */
+    .dropzone {
+      position: relative;
+      border: 2px dashed rgba(168, 85, 247, 0.4);
+      border-radius: var(--radius-md);
+      padding: 28px 20px;
+      text-align: center;
+      background: rgba(14, 10, 28, 0.55);
+      transition: var(--transition);
+      cursor: pointer;
+    }
+
+    .dropzone:hover,
+    .dropzone.dragover {
+      border-color: var(--neon-magenta);
+      background: rgba(168, 85, 247, 0.12);
+      box-shadow: inset 0 0 30px rgba(168, 85, 247, 0.15);
+    }
+
+    .dropzone.disabled {
+      opacity: 0.55;
+      cursor: not-allowed;
+    }
+
+    .dropzone-icon {
+      width: 50px;
+      height: 50px;
+      margin: 0 auto 12px;
+      border-radius: 14px;
+      background: rgba(168, 85, 247, 0.16);
+      border: 1px solid rgba(192, 132, 252, 0.35);
+      display: grid;
+      place-items: center;
+      color: #e879f9;
+    }
+
+    .dropzone h3 {
+      font-size: 1rem;
+      font-weight: 700;
+    }
+
+    .dropzone p {
+      font-size: 0.82rem;
+      color: var(--text-secondary);
+      margin-top: 5px;
+    }
+
+    .file-types-hint {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 6px;
+      margin-top: 12px;
+    }
+
+    .type-chip {
+      font-size: 0.7rem;
+      font-weight: 700;
+      padding: 3px 9px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      color: #d4d4d8;
+    }
+
+    /* Zoznam prenášaných súborov */
+    .transfer-list,
+    .history-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .empty-state {
+      padding: 26px 16px;
+      text-align: center;
+      border-radius: var(--radius-md);
+      background: rgba(8, 6, 18, 0.45);
+      border: 1px dashed rgba(255, 255, 255, 0.1);
+      color: var(--text-muted);
+      font-size: 0.86rem;
+    }
+
+    .transfer-item {
+      padding: 14px 16px;
+      border-radius: var(--radius-md);
+      background: rgba(10, 9, 22, 0.82);
+      border: 1px solid rgba(168, 85, 247, 0.22);
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      animation: fadeSlideIn 0.22s ease;
+    }
+
+    @keyframes fadeSlideIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .transfer-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .transfer-file-info {
+      display: flex;
+      align-items: center;
+      gap: 11px;
+      min-width: 0;
+    }
+
+    .dir-badge {
+      padding: 4px 8px;
+      border-radius: 7px;
+      font-size: 0.68rem;
+      font-weight: 800;
+      letter-spacing: 0.06em;
+      flex-shrink: 0;
+    }
+
+    .dir-badge.out {
+      background: rgba(168, 85, 247, 0.22);
+      color: #e879f9;
+      border: 1px solid rgba(192, 132, 252, 0.4);
+    }
+
+    .dir-badge.in {
+      background: rgba(59, 130, 246, 0.22);
+      color: #93c5fd;
+      border: 1px solid rgba(96, 165, 250, 0.4);
+    }
+
+    .file-name {
+      font-size: 0.9rem;
+      font-weight: 600;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .file-size {
+      font-size: 0.76rem;
+      color: var(--text-secondary);
+      font-family: 'JetBrains Mono', monospace;
+    }
+
+    .transfer-stats {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 8px;
+      font-size: 0.78rem;
+      color: var(--text-secondary);
+      font-family: 'JetBrains Mono', monospace;
+    }
+
+    .stat-highlight {
+      color: #e9d5ff;
+      font-weight: 700;
+    }
+
+    .history-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 12px 14px;
+      border-radius: 12px;
+      background: rgba(10, 9, 22, 0.66);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+    }
+
+    .history-meta {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+
+    .history-status {
+      font-size: 0.74rem;
+      font-weight: 700;
+      padding: 3px 9px;
+      border-radius: 999px;
+      flex-shrink: 0;
+    }
+
+    .history-status.done { background: rgba(16, 185, 129, 0.16); color: #6ee7b7; }
+    .history-status.cancelled { background: rgba(245, 158, 11, 0.16); color: #fcd34d; }
+    .history-status.error { background: rgba(239, 68, 68, 0.16); color: #fca5a5; }
+
+    /* Modal Nastavenia */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 50;
+      background: rgba(3, 2, 8, 0.78);
+      backdrop-filter: blur(8px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 18px;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal-card {
+      width: 100%;
+      max-width: 520px;
+      padding: 24px;
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+      max-height: 90vh;
+      overflow-y: auto;
+    }
+
+    .setting-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      padding: 12px 14px;
+      border-radius: 12px;
+      background: rgba(8, 6, 18, 0.65);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+    }
+
+    .setting-info h4 {
+      font-size: 0.88rem;
+      font-weight: 700;
+    }
+
+    .setting-info p {
+      font-size: 0.76rem;
+      color: var(--text-secondary);
+      margin-top: 2px;
+    }
+
+    select.text-input {
+      width: auto;
+      min-width: 130px;
+      padding: 8px 10px;
+      font-size: 0.85rem;
+    }
+
+    /* Prepínač (Toggle) */
+    .switch {
+      position: relative;
+      display: inline-block;
+      width: 46px;
+      height: 26px;
+      flex-shrink: 0;
+    }
+
+    .switch input {
+      opacity: 0;
+      width: 0;
+      height: 0;
+    }
+
+    .slider {
+      position: absolute;
+      cursor: pointer;
+      inset: 0;
+      background-color: rgba(255, 255, 255, 0.14);
+      transition: .25s;
+      border-radius: 999px;
+    }
+
+    .slider:before {
+      position: absolute;
+      content: "";
+      height: 20px;
+      width: 20px;
+      left: 3px;
+      bottom: 3px;
+      background-color: white;
+      transition: .25s;
+      border-radius: 50%;
+    }
+
+    input:checked + .slider {
+      background: linear-gradient(135deg, #7c3aed, #d946ef);
+    }
+
+    input:checked + .slider:before {
+      transform: translateX(20px);
+    }
+
+    .nat-notice {
+      padding: 12px 14px;
+      border-radius: 12px;
+      background: rgba(30, 58, 138, 0.25);
+      border: 1px solid rgba(96, 165, 250, 0.3);
+      font-size: 0.78rem;
+      color: #bfdbfe;
+      line-height: 1.45;
+    }
+
+    /* Toast notifikácie */
+    .toast-container {
+      position: fixed;
+      bottom: 20px;
+      right: 20px;
+      z-index: 80;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      max-width: 360px;
+      width: calc(100% - 40px);
+    }
+
+    .toast {
+      padding: 12px 16px;
+      border-radius: 12px;
+      background: var(--panel-bg-strong);
+      backdrop-filter: blur(16px);
+      border: 1px solid rgba(168, 85, 247, 0.45);
+      color: var(--text-primary);
+      font-size: 0.84rem;
+      font-weight: 500;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.6);
+      animation: fadeSlideIn 0.22s ease;
+    }
+
+    .toast.success { border-color: rgba(16, 185, 129, 0.65); }
+    .toast.error { border-color: rgba(239, 68, 68, 0.7); }
+    .toast.warn { border-color: rgba(245, 158, 11, 0.7); }
+
+    .hidden { display: none !important; }
+
+    /* Responzivita pre mobil a tablet */
+    @media (max-width: 960px) {
+      .workspace-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media (max-width: 640px) {
+      .app-shell { padding: 14px 12px 36px; gap: 14px; }
+      .topbar { padding: 14px 16px; }
+      .brand-text h1 { font-size: 1.12rem; }
+      .mode-selector { grid-template-columns: 1fr; }
+      .mode-card { padding: 18px 16px; }
+      .panel-section { padding: 16px; }
+      .code-input-row { flex-direction: column; }
+      .toast-container { right: 12px; bottom: 12px; width: calc(100% - 24px); }
+    }
+  </style>
+</head>
+<body>
+  <div class="ambient-bg"></div>
+  <div class="grid-overlay"></div>
+
+  <div class="app-shell">
+    <!-- Hlavička -->
+    <header class="topbar glass-panel">
+      <div class="brand">
+        <div class="brand-logo" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"/>
+          </svg>
+        </div>
+        <div class="brand-text">
+          <h1>GROOVE TRANSFER</h1>
+          <p>FAST. SECURE. DIRECT.</p>
+        </div>
+      </div>
+
+      <div class="topbar-controls">
+        <div id="connection-status-pill" class="status-pill" data-state="disconnected">
+          <span class="status-dot"></span>
+          <span id="connection-status-text">ODPOJENÉ</span>
+        </div>
+
+        <button id="btn-open-settings" class="btn" type="button" aria-label="Nastavenia">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="3"></circle>
+            <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
+          </svg>
+          <span>Nastavenia</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- Varovanie pre nezabezpečený kontext -->
+    <div id="https-warning" class="security-banner">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"></path>
+        <line x1="12" y1="9" x2="12" y2="13"></line>
+        <line x1="12" y1="17" x2="12.01" y2="17"></line>
+      </svg>
+      <span>Pre plnú funkčnosť Web Crypto API a kamery otvorte stránku cez HTTPS (napr. GitHub Pages) alebo localhost.</span>
+    </div>
+
+    <!-- Hlavné režimy -->
+    <section class="mode-selector" aria-label="Výber smeru prenosu">
+      <button id="btn-mode-send" class="mode-card active" type="button">
+        <div class="mode-icon send">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+            <polyline points="17 8 12 3 7 8"></polyline>
+            <line x1="12" y1="3" x2="12" y2="15"></line>
+          </svg>
+        </div>
+        <div class="mode-info">
+          <h2>ODOSIELAŤ SÚBORY</h2>
+          <p>Vygeneruje QR kód a párovací kód pre druhé zariadenie alebo odošle vybrané súbory.</p>
+        </div>
+      </button>
+
+      <button id="btn-mode-receive" class="mode-card" type="button">
+        <div class="mode-icon receive">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+            <polyline points="7 10 12 15 17 10"></polyline>
+            <line x1="12" y1="15" x2="12" y2="3"></line>
+          </svg>
+        </div>
+        <div class="mode-info">
+          <h2>PRIJÍMAŤ SÚBORY</h2>
+          <p>Naskenujte QR kód alebo zadajte párovací kód a prijímajte súbory priamo do zariadenia.</p>
+        </div>
+      </button>
+    </section>
+
+    <!-- Hlavný pracovný priestor -->
+    <main class="workspace-grid">
+      <!-- Ľavý stĺpec: Párovanie a Stav miestnosti -->
+      <aside class="glass-panel panel-section">
+        <div class="section-header">
+          <div class="section-title">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <rect x="3" y="3" width="7" height="7"></rect>
+              <rect x="14" y="3" width="7" height="7"></rect>
+              <rect x="14" y="14" width="7" height="7"></rect>
+              <rect x="3" y="14" width="7" height="7"></rect>
+            </svg>
+            <span>Párovanie zariadení</span>
+          </div>
+          <button id="btn-disconnect" class="btn btn-danger btn-sm hidden" type="button">Odpojiť</button>
+        </div>
+
+        <!-- Karta po úspešnom spojení -->
+        <div id="connected-peer-card" class="connected-peer-card">
+          <div class="peer-meta">
+            <div class="peer-avatar">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+                <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"></path>
+                <polyline points="22 4 12 14.01 9 11.01"></polyline>
+              </svg>
+            </div>
+            <div class="peer-details">
+              <h3 id="remote-device-name">Pripojené zariadenie</h3>
+              <p>Priamy WebRTC DataChannel (obojsmerný prenos aktívny)</p>
+            </div>
+          </div>
+          <div class="crypto-badge">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+              <rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect>
+              <path d="M7 11V7a5 5 0 0 1 10 0v4"></path>
+            </svg>
+            <span id="encryption-status-label">Web Crypto AES-256-GCM + DTLS aktívne</span>
+          </div>
+        </div>
+
+        <!-- Sekcia párovania pred pripojením -->
+        <div id="pairing-controls-wrap">
+          <div class="pair-tabs">
+            <button id="tab-host" class="pair-tab active" type="button">QR kód a kód</button>
+            <button id="tab-join" class="pair-tab" type="button">Zadať / Skenovať</button>
+          </div>
+
+          <!-- Panel Hostiteľa (QR kód + Párovací kód) -->
+          <div id="panel-host" class="qr-card" style="margin-top: 14px;">
+            <div class="qr-frame" id="qrcode-container">
+              <div class="qr-placeholder">Inicializujem šifrovanú miestnosť...</div>
+            </div>
+
+            <div class="code-display">
+              <span class="code-label">Jedinečný párovací kód</span>
+              <div class="pairing-code-box">
+                <span id="my-pairing-code" class="pairing-code-value">---- ----</span>
+                <button id="btn-copy-code" class="btn btn-sm" type="button" title="Kopírovať kód">Kopírovať</button>
+              </div>
+            </div>
+
+            <div style="display:flex; gap:8px; width:100%;">
+              <button id="btn-regenerate-room" class="btn btn-sm" style="flex:1;" type="button">Nový kód</button>
+              <button id="btn-copy-link" class="btn btn-sm" style="flex:1;" type="button">Kopírovať odkaz</button>
+            </div>
+          </div>
+
+          <!-- Panel Pripájajúceho (Zadanie kódu + QR skener) -->
+          <div id="panel-join" class="join-card hidden" style="margin-top: 14px;">
+            <div class="input-group">
+              <label for="input-pairing-code">Zadajte párovací kód</label>
+              <div class="code-input-row">
+                <input id="input-pairing-code" class="text-input mono" type="text" maxlength="9" placeholder="XXXX-XXXX" autocomplete="off" spellcheck="false">
+                <button id="btn-connect-code" class="btn btn-primary" type="button">Pripojiť</button>
+              </div>
+            </div>
+
+            <div style="display:flex; gap:8px; flex-wrap:wrap;">
+              <button id="btn-toggle-scanner" class="btn btn-blue" style="flex:1;" type="button">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <path d="M23 19a2 2 0 0 1-2 2h-4"></path>
+                  <path d="M1 19a2 2 0 0 0 2 2h4"></path>
+                  <path d="M23 5a2 2 0 0 0-2-2h-4"></path>
+                  <path d="M1 5a2 2 0 0 1 2-2h4"></path>
+                  <line x1="7" y1="12" x2="17" y2="12"></line>
+                </svg>
+                <span id="scanner-btn-label">Skenovať QR kamerou</span>
+              </button>
+
+              <label class="btn" style="cursor:pointer;">
+                <input id="qr-image-file-input" type="file" accept="image/*" class="hidden">
+                <span>QR z obrázka</span>
+              </label>
+            </div>
+
+            <div id="scanner-box" class="scanner-box">
+              <div id="qr-reader"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Limity relácie -->
+        <div class="limits-bar">
+          <div class="limits-row">
+            <span>Využitie relácie (max 10 GB)</span>
+            <strong id="session-usage-text">0 B / 10 GB</strong>
+          </div>
+          <div class="progress-track">
+            <div id="session-usage-bar" class="progress-fill"></div>
+          </div>
+          <div class="limits-row">
+            <span>Max. veľkosť 1 súboru: <strong>2 GB</strong></span>
+            <span>Max. zariadení: <strong>2</strong></span>
+          </div>
+        </div>
+      </aside>
+
+      <!-- Pravý stĺpec: Prenos súborov a História -->
+      <div style="display:flex; flex-direction:column; gap:20px;">
+        <!-- Panel prenášaných súborov -->
+        <section class="glass-panel panel-section">
+          <div class="section-header">
+            <div class="section-title">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <polyline points="16 16 12 12 8 16"></polyline>
+                <line x1="12" y1="12" x2="12" y2="21"></line>
+                <path d="M20.39 18.39A5 5 0 0 0 18 9h-1.26A8 8 0 1 0 3 16.3"></path>
+              </svg>
+              <span>Panel prenášaných súborov</span>
+            </div>
+
+            <button id="btn-select-files" class="btn btn-primary btn-sm" type="button" disabled>
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <line x1="12" y1="5" x2="12" y2="19"></line>
+                <line x1="5" y1="12" x2="19" y2="12"></line>
+              </svg>
+              <span>Vybrať súbory</span>
+            </button>
+          </div>
+
+          <div id="dropzone" class="dropzone disabled" role="button" tabindex="0" aria-label="Vybrať alebo pretiahnuť súbory na odoslanie">
+            <input id="file-input" type="file" multiple class="hidden">
+            <div class="dropzone-icon">
+              <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+                <polyline points="14 2 14 8 20 8"></polyline>
+                <line x1="12" y1="18" x2="12" y2="12"></line>
+                <line x1="9" y1="15" x2="15" y2="15"></line>
+              </svg>
+            </div>
+            <h3 id="dropzone-title">Najprv pripojte druhé zariadenie</h3>
+            <p id="dropzone-subtitle">Po nadviazaní WebRTC spojenia môžete odosielať viac súborov naraz (pretiahnutím alebo výberom).</p>
+            <div class="file-types-hint">
+              <span class="type-chip">MP4 / MOV / MKV / AVI</span>
+              <span class="type-chip">JPG / PNG / WEBP</span>
+              <span class="type-chip">PDF / DOCX / TXT</span>
+              <span class="type-chip">ZIP a ďalšie</span>
+            </div>
+          </div>
+
+          <div id="active-transfers-list" class="transfer-list">
+            <div class="empty-state">Momentálne neprebieha žiadny prenos súborov.</div>
+          </div>
+        </section>
+
+        <!-- História aktuálnej relácie -->
+        <section class="glass-panel panel-section">
+          <div class="section-header">
+            <div class="section-title">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <circle cx="12" cy="12" r="10"></circle>
+                <polyline points="12 6 12 12 16 14"></polyline>
+              </svg>
+              <span>História aktuálnej relácie</span>
+            </div>
+            <button id="btn-clear-history" class="btn btn-sm" type="button">Vyčistiť históriu</button>
+          </div>
+
+          <div id="history-list" class="history-list">
+            <div class="empty-state">História aktuálnej relácie je prázdna. Všetky údaje sa po odpojení automaticky vymažú.</div>
+          </div>
+        </section>
+      </div>
+    </main>
+  </div>
+
+  <!-- Modal Nastavenia -->
+  <div id="settings-modal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="settings-title">
+    <div class="glass-panel modal-card">
+      <div class="section-header">
+        <div class="section-title">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <circle cx="12" cy="12" r="3"></circle>
+            <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
+          </svg>
+          <span id="settings-title">Nastavenia prenosu a siete</span>
+        </div>
+        <button id="btn-close-settings" class="btn btn-sm" type="button">Zavrieť</button>
+      </div>
+
+      <div class="input-group">
+        <label for="setting-device-name">Názov tohto zariadenia</label>
+        <input id="setting-device-name" class="text-input" type="text" maxlength="32" placeholder="Napr. Môj Telefón / PC">
+      </div>
+
+      <div class="setting-row">
+        <div class="setting-info">
+          <h4>Šifrovanie Web Crypto (AES-256-GCM)</h4>
+          <p>Dodatočné koncové šifrovanie dátových blokov nad rámec WebRTC DTLS.</p>
+        </div>
+        <label class="switch">
+          <input id="setting-e2ee" type="checkbox" checked>
+          <span class="slider"></span>
+        </label>
+      </div>
+
+      <div class="setting-row">
+        <div class="setting-info">
+          <h4>Automatické stiahnutie prijatých súborov</h4>
+          <p>Po dokončení prenosu okamžite spustí uloženie súboru do zariadenia.</p>
+        </div>
+        <label class="switch">
+          <input id="setting-autodownload" type="checkbox" checked>
+          <span class="slider"></span>
+        </label>
+      </div>
+
+      <div class="setting-row">
+        <div class="setting-info">
+          <h4>Veľkosť dátového bloku (Chunk)</h4>
+          <p>64 KB je optimálne pre mobilné telefóny s kontrolou spätného tlaku.</p>
+        </div>
+        <select id="setting-chunk-size" class="text-input">
+          <option value="16384">16 KB</option>
+          <option value="65536" selected>64 KB</option>
+          <option value="131072">128 KB</option>
+        </select>
+      </div>
+
+      <div class="input-group">
+        <label for="setting-turn-url">Voliteľný vlastný TURN server (pre prísne siete)</label>
+        <input id="setting-turn-url" class="text-input" type="text" placeholder="turn:vas-server.sk:3478 (voliteľné)">
+      </div>
+
+      <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px;">
+        <div class="input-group">
+          <label for="setting-turn-user">TURN používateľ</label>
+          <input id="setting-turn-user" class="text-input" type="text" placeholder="username">
+        </div>
+        <div class="input-group">
+          <label for="setting-turn-pass">TURN heslo</label>
+          <input id="setting-turn-pass" class="text-input" type="password" placeholder="credential">
+        </div>
+      </div>
+
+      <div class="nat-notice">
+        <strong>Poznámka k sieťam (STUN / TURN):</strong><br>
+        Aplikácia používa verejný signalizačný server <code>0.peerjs.com</code> a verejné STUN servery (Google a Cloudflare). Priame WebRTC spojenie funguje na rovnakej Wi-Fi sieti a vo väčšine domácich a mobilných sietí. Ak sú však obe zariadenia za prísnym symetrickým NAT alebo firemným firewallom bez priameho priechodu, je potrebný TURN relay server (môžete ho zadať vyššie). Súbory nikdy neprechádzajú cez signalizačný server.
+      </div>
+
+      <button id="btn-save-settings" class="btn btn-primary" type="button">Uložiť nastavenia</button>
+    </div>
+  </div>
+
+  <!-- Toast notifikácie -->
+  <div id="toast-container" class="toast-container" aria-live="polite"></div>
+
+  <script>
+    (() => {
+      'use strict';
+
+      /* ==========================================================================
+       * KONŠTANTY A LIMITY
+       * ========================================================================== */
+      const MAX_FILE_BYTES = 2 * 1024 * 1024 * 1024;      // 2 GB na 1 súbor
+      const MAX_SESSION_BYTES = 10 * 1024 * 1024 * 1024; // 10 GB na 1 reláciu
+      const MAX_FAILED_AUTH = 3;
+      const BUFFER_HIGH_WATER_MARK = 768 * 1024;        // 768 KB spätný tlak
+      const BUFFER_LOW_THRESHOLD = 192 * 1024;          // 192 KB prah uvoľnenia
+      const CODE_ALPHABET = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+      const PEERJS_HOST = '0.peerjs.com';
+      const PEERJS_PORT = 443;
+
+      const MSG_FLAG_AUTH = 0x00;
+      const MSG_FLAG_ENC = 0x01;
+      const MSG_FLAG_PLAIN = 0x02;
+
+      const PAYLOAD_CONTROL = 0x01;
+      const PAYLOAD_CHUNK = 0x02;
+
+      /* ==========================================================================
+       * STAV APLIKÁCIE
+       * ========================================================================== */
+      const state = {
+        mode: 'send',              // 'send' | 'receive'
+        pairTab: 'host',           // 'host' | 'join'
+        peer: null,
+        conn: null,
+        isHost: true,
+        roomCode: '',              // 8 znakov bez pomlčky
+        authKey: null,             // CryptoKey (HMAC-SHA256)
+        aesKey: null,              // CryptoKey (AES-GCM 256)
+        authenticated: false,
+        authNonce: '',
+        failedAuthCount: 0,
+        remoteDeviceName: '',
+        sessionTotalBytes: 0,
+        nextTransferId: 1,
+        outgoingQueue: [],
+        isSendingQueue: false,
+        activeOutgoing: null,      // objekt práve odosielaného súboru
+        incomingTransfers: new Map(), // transferId -> objekt prijímaného súboru
+        history: [],
+        objectUrls: [],
+        qrScanner: null,
+        scannerRunning: false,
+        connectionWatchdog: null,
+        settings: {
+          deviceName: detectDefaultDeviceName(),
+          e2ee: true,
+          autoDownload: true,
+          chunkSize: 65536,
+          turnUrl: '',
+          turnUser: '',
+          turnPass: ''
+        }
+      };
+
+      /* ==========================================================================
+       * DOM REFERENCIE
+       * ========================================================================== */
+      const dom = {
+        httpsWarning: document.getElementById('https-warning'),
+        statusPill: document.getElementById('connection-status-pill'),
+        statusText: document.getElementById('connection-status-text'),
+        btnModeSend: document.getElementById('btn-mode-send'),
+        btnModeReceive: document.getElementById('btn-mode-receive'),
+        btnDisconnect: document.getElementById('btn-disconnect'),
+        connectedPeerCard: document.getElementById('connected-peer-card'),
+        remoteDeviceName: document.getElementById('remote-device-name'),
+        encryptionStatusLabel: document.getElementById('encryption-status-label'),
+        pairingControlsWrap: document.getElementById('pairing-controls-wrap'),
+        tabHost: document.getElementById('tab-host'),
+        tabJoin: document.getElementById('tab-join'),
+        panelHost: document.getElementById('panel-host'),
+        panelJoin: document.getElementById('panel-join'),
+        qrContainer: document.getElementById('qrcode-container'),
+        myPairingCode: document.getElementById('my-pairing-code'),
+        btnCopyCode: document.getElementById('btn-copy-code'),
+        btnCopyLink: document.getElementById('btn-copy-link'),
+        btnRegenerateRoom: document.getElementById('btn-regenerate-room'),
+        inputPairingCode: document.getElementById('input-pairing-code'),
+        btnConnectCode: document.getElementById('btn-connect-code'),
+        btnToggleScanner: document.getElementById('btn-toggle-scanner'),
+        scannerBtnLabel: document.getElementById('scanner-btn-label'),
+        scannerBox: document.getElementById('scanner-box'),
+        qrImageFileInput: document.getElementById('qr-image-file-input'),
+        sessionUsageText: document.getElementById('session-usage-text'),
+        sessionUsageBar: document.getElementById('session-usage-bar'),
+        btnSelectFiles: document.getElementById('btn-select-files'),
+        dropzone: document.getElementById('dropzone'),
+        dropzoneTitle: document.getElementById('dropzone-title'),
+        dropzoneSubtitle: document.getElementById('dropzone-subtitle'),
+        fileInput: document.getElementById('file-input'),
+        activeTransfersList: document.getElementById('active-transfers-list'),
+        historyList: document.getElementById('history-list'),
+        btnClearHistory: document.getElementById('btn-clear-history'),
+        settingsModal: document.getElementById('settings-modal'),
+        btnOpenSettings: document.getElementById('btn-open-settings'),
+        btnCloseSettings: document.getElementById('btn-close-settings'),
+        btnSaveSettings: document.getElementById('btn-save-settings'),
+        settingDeviceName: document.getElementById('setting-device-name'),
+        settingE2ee: document.getElementById('setting-e2ee'),
+        settingAutoDownload: document.getElementById('setting-autodownload'),
+        settingChunkSize: document.getElementById('setting-chunk-size'),
+        settingTurnUrl: document.getElementById('setting-turn-url'),
+        settingTurnUser: document.getElementById('setting-turn-user'),
+        settingTurnPass: document.getElementById('setting-turn-pass'),
+        toastContainer: document.getElementById('toast-container')
+      };
+
+      /* ==========================================================================
+       * POMOCNÉ FUNKCIE
+       * ========================================================================== */
+      function detectDefaultDeviceName() {
+        const ua = navigator.userAgent || '';
+        if (/Android/i.test(ua)) return 'Android Telefón';
+        if (/iPhone/i.test(ua)) return 'iPhone';
+        if (/iPad/i.test(ua)) return 'iPad';
+        if (/Windows/i.test(ua)) return 'Windows PC';
+        if (/Mac/i.test(ua)) return 'Mac Počítač';
+        if (/Linux/i.test(ua)) return 'Linux PC';
+        return 'Moje Zariadenie';
+      }
+
+      function showToast(message, type = 'info') {
+        const toast = document.createElement('div');
+        toast.className = `toast ${type}`;
+        toast.textContent = message;
+        dom.toastContainer.appendChild(toast);
+        setTimeout(() => {
+          toast.style.opacity = '0';
+          toast.style.transform = 'translateY(8px)';
+          toast.style.transition = 'all 0.22s ease';
+          setTimeout(() => toast.remove(), 240);
+        }, 4200);
+      }
+
+      function setConnectionStatus(stateKey, label) {
+        dom.statusPill.setAttribute('data-state', stateKey);
+        dom.statusText.textContent = label;
+      }
+
+      function formatBytes(bytes) {
+        if (!Number.isFinite(bytes) || bytes <= 0) return '0 B';
+        const units = ['B', 'KB', 'MB', 'GB'];
+        const i = Math.min(Math.floor(Math.log(bytes) / Math.log(1024)), units.length - 1);
+        const val = bytes / Math.pow(1024, i);
+        return `${val >= 100 || i === 0 ? val.toFixed(0) : val.toFixed(2)} ${units[i]}`;
+      }
+
+      function formatDuration(seconds) {
+        if (!Number.isFinite(seconds) || seconds < 0 || seconds > 86400) return '--:--';
+        const sec = Math.ceil(seconds);
+        const h = Math.floor(sec / 3600);
+        const m = Math.floor((sec % 3600) / 60);
+        const s = sec % 60;
+        if (h > 0) return `${h}h ${String(m).padStart(2, '0')}m`;
+        return `${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
+      }
+
+      function sanitizeFileName(name) {
+        const cleaned = String(name || 'subor')
+          .replace(/[\\/:*?"<>|\x00-\x1f]/g, '_')
+          .trim();
+        return cleaned.slice(0, 200) || 'prijaty_subor';
+      }
+
+      function normalizeCode(raw) {
+        return String(raw || '')
+          .toUpperCase()
+          .replace(/[^A-Z0-9]/g, '')
+          .slice(0, 8);
+      }
+
+      function formatCodeDisplay(code) {
+        const clean = normalizeCode(code);
+        if (clean.length <= 4) return clean;
+        return `${clean.slice(0, 4)}-${clean.slice(4, 8)}`;
+      }
+
+      function generateRandomCode() {
+        const arr = new Uint8Array(8);
+        crypto.getRandomValues(arr);
+        let code = '';
+        for (let i = 0; i < 8; i++) {
+          code += CODE_ALPHABET[arr[i] % CODE_ALPHABET.length];
+        }
+        return code;
+      }
+
+      function randomHex(byteCount) {
+        const arr = new Uint8Array(byteCount);
+        crypto.getRandomValues(arr);
+        return Array.from(arr, b => b.toString(16).padStart(2, '0')).join('');
+      }
+
+      function bytesToHex(bytes) {
+        return Array.from(bytes, b => b.toString(16).padStart(2, '0')).join('');
+      }
+
+      function hexToBytes(hex) {
+        const out = new Uint8Array(hex.length / 2);
+        for (let i = 0; i < out.length; i++) {
+          out[i] = parseInt(hex.substr(i * 2, 2), 16);
+        }
+        return out;
+      }
+
+      /* ==========================================================================
+       * WEB CRYPTO API (ODVODENIE PEER ID, HMAC AUTENTIFIKÁCIA, AES-256-GCM)
+       * ========================================================================== */
+      async function deriveRoomMaterial(rawCode) {
+        const code = normalizeCode(rawCode);
+        if (code.length !== 8) throw new Error('Neplatný formát párovacieho kódu.');
+
+        const enc = new TextEncoder();
+        const peerDigest = await crypto.subtle.digest('SHA-256', enc.encode(`gt-peer-id:${code}`));
+        const peerId = `gt-${bytesToHex(new Uint8Array(peerDigest)).slice(0, 20)}`;
+
+        const baseKey = await crypto.subtle.importKey(
+          'raw',
+          enc.encode(`gt-secret:${code}`),
+          { name: 'PBKDF2' },
+          false,
+          ['deriveBits', 'deriveKey']
+        );
+
+        const salt = enc.encode('groove-transfer-v1-salt');
+        const aesKey = await crypto.subtle.deriveKey(
+          { name: 'PBKDF2', salt, iterations: 10000, hash: 'SHA-256' },
+          baseKey,
+          { name: 'AES-GCM', length: 256 },
+          false,
+          ['encrypt', 'decrypt']
+        );
+
+        const authKey = await crypto.subtle.deriveKey(
+          { name: 'PBKDF2', salt: enc.encode('groove-auth-v1-salt'), iterations: 10000, hash: 'SHA-256' },
+          baseKey,
+          { name: 'HMAC', hash: 'SHA-256', length: 256 },
+          false,
+          ['sign', 'verify']
+        );
+
+        return { code, peerId, aesKey, authKey };
+      }
+
+      async function signHmac(authKey, text) {
+        const sig = await crypto.subtle.sign('HMAC', authKey, new TextEncoder().encode(text));
+        return bytesToHex(new Uint8Array(sig));
+      }
+
+      async function verifyHmac(authKey, text, hexSig) {
+        if (!hexSig || typeof hexSig !== 'string' || hexSig.length % 2 !== 0) return false;
+        try {
+          return await crypto.subtle.verify(
+            'HMAC',
+            authKey,
+            hexToBytes(hexSig),
+            new TextEncoder().encode(text)
+          );
+        } catch {
+          return false;
+        }
+      }
+
+      async function packEncryptedFrame(innerBytes) {
+        if (state.settings.e2ee && state.aesKey) {
+          const iv = crypto.getRandomValues(new Uint8Array(12));
+          const cipherBuf = await crypto.subtle.encrypt(
+            { name: 'AES-GCM', iv },
+            state.aesKey,
+            innerBytes
+          );
+          const out = new Uint8Array(1 + 12 + cipherBuf.byteLength);
+          out[0] = MSG_FLAG_ENC;
+          out.set(iv, 1);
+          out.set(new Uint8Array(cipherBuf), 13);
+          return out.buffer;
+        }
+        const out = new Uint8Array(1 + innerBytes.byteLength);
+        out[0] = MSG_FLAG_PLAIN;
+        out.set(innerBytes, 1);
+        return out.buffer;
+      }
+
+      async function unpackFrame(rawData) {
+        const bytes = rawData instanceof ArrayBuffer
+          ? new Uint8Array(rawData)
+          : ArrayBuffer.isView(rawData)
+            ? new Uint8Array(rawData.buffer, rawData.byteOffset, rawData.byteLength)
+            : null;
+
+        if (!bytes || bytes.byteLength < 2) return null;
+
+        const flag = bytes[0];
+        if (flag === MSG_FLAG_AUTH) {
+          const jsonText = new TextDecoder().decode(bytes.subarray(1));
+          return { isAuth: true, payload: JSON.parse(jsonText) };
+        }
+
+        let inner;
+        if (flag === MSG_FLAG_ENC) {
+          if (!state.aesKey || bytes.byteLength < 14) {
+            throw new Error('Chýba šifrovací kľúč na dešifrovanie rámca.');
+          }
+          const iv = bytes.subarray(1, 13);
+          const ciphertext = bytes.subarray(13);
+          const plainBuf = await crypto.subtle.decrypt(
+            { name: 'AES-GCM', iv },
+            state.aesKey,
+            ciphertext
+          );
+          inner = new Uint8Array(plainBuf);
+        } else if (flag === MSG_FLAG_PLAIN) {
+          inner = bytes.subarray(1);
+        } else {
+          return null;
+        }
+
+        return { isAuth: false, payloadType: inner[0], body: inner.subarray(1) };
+      }
+
+      function encodeAuthJson(obj) {
+        const jsonBytes = new TextEncoder().encode(JSON.stringify(obj));
+        const out = new Uint8Array(1 + jsonBytes.byteLength);
+        out[0] = MSG_FLAG_AUTH;
+        out.set(jsonBytes, 1);
+        return out.buffer;
+      }
+
+      async function sendControlMessage(obj) {
+        if (!state.conn || !state.conn.open || !state.authenticated) return;
+        const jsonBytes = new TextEncoder().encode(JSON.stringify(obj));
+        const inner = new Uint8Array(1 + jsonBytes.byteLength);
+        inner[0] = PAYLOAD_CONTROL;
+        inner.set(jsonBytes, 1);
+        const frame = await packEncryptedFrame(inner);
+        await waitForBufferDrain(state.conn.dataChannel);
+        if (state.conn && state.conn.open) {
+          state.conn.send(frame);
+        }
+      }
+
+      /* ==========================================================================
+       * RIADENIE SPÄTNÉHO TLAKU (BACKPRESSURE) PRE WEBRTC DATACHANNEL
+       * ========================================================================== */
+      async function waitForBufferDrain(dc) {
+        if (!dc || dc.readyState !== 'open') return;
+        if (dc.bufferedAmount <= BUFFER_HIGH_WATER_MARK) return;
+
+        try {
+          dc.bufferedAmountLowThreshold = BUFFER_LOW_THRESHOLD;
+        } catch {
+          // Niektoré prehliadače môžu mať limitovaný prístup, ošetrí fallback timer
+        }
+
+        await new Promise((resolve) => {
+          let done = false;
+          const finish = () => {
+            if (done) return;
+            done = true;
+            dc.removeEventListener('bufferedamountlow', onLow);
+            dc.removeEventListener('close', onClose);
+            clearInterval(pollTimer);
+            resolve();
+          };
+          const onLow = () => {
+            if (dc.bufferedAmount <= BUFFER_HIGH_WATER_MARK) finish();
+          };
+          const onClose = () => finish();
+          dc.addEventListener('bufferedamountlow', onLow);
+          dc.addEventListener('close', onClose);
+          const pollTimer = setInterval(() => {
+            if (dc.readyState !== 'open' || dc.bufferedAmount <= BUFFER_LOW_THRESHOLD) {
+              finish();
+            }
+          }, 25);
+        });
+      }
+
+      /* ==========================================================================
+       * PEERJS & WEBRTC KONFIGURÁCIA A PRIPOJENIE
+       * ========================================================================== */
+      function buildIceServers() {
+        const servers = [
+          { urls: 'stun:stun.l.google.com:19302' },
+          { urls: 'stun:stun1.l.google.com:19302' },
+          { urls: 'stun:stun.cloudflare.com:3478' }
+        ];
+        if (state.settings.turnUrl.trim()) {
+          const turnEntry = { urls: state.settings.turnUrl.trim() };
+          if (state.settings.turnUser.trim()) turnEntry.username = state.settings.turnUser.trim();
+          if (state.settings.turnPass) turnEntry.credential = state.settings.turnPass;
+          servers.push(turnEntry);
+        }
+        return servers;
+      }
+
+      function createPeerInstance(peerId = undefined) {
+        return new Peer(peerId, {
+          host: PEERJS_HOST,
+          port: PEERJS_PORT,
+          path: '/',
+          secure: true,
+          debug: 1,
+          config: {
+            iceServers: buildIceServers(),
+            sdpSemantics: 'unified-plan'
+          }
+        });
+      }
+
+      async function startHostRoom() {
+        await stopQrScanner();
+        cleanupConnectionOnly();
+
+        state.isHost = true;
+        setConnectionStatus('waiting', 'VYTVÁRAM MIESTNOSŤ...');
+        renderQrPlaceholder('Generujem šifrovaný QR kód...');
+
+        try {
+          const rawCode = generateRandomCode();
+          const material = await deriveRoomMaterial(rawCode);
+          state.roomCode = material.code;
+          state.aesKey = material.aesKey;
+          state.authKey = material.authKey;
+
+          dom.myPairingCode.textContent = formatCodeDisplay(material.code);
+
+          const peer = createPeerInstance(material.peerId);
+          state.peer = peer;
+
+          peer.on('open', () => {
+            if (state.peer !== peer) return;
+            setConnectionStatus('waiting', 'ČAKÁM NA ZARIADENIE');
+            renderQrCode(material.code);
+          });
+
+          peer.on('connection', (incomingConn) => {
+            handleHostIncomingConnection(incomingConn);
+          });
+
+          peer.on('error', (err) => {
+            if (state.peer !== peer) return;
+            if (err && err.type === 'unavailable-id') {
+              startHostRoom();
+              return;
+            }
+            console.error('PeerJS host error:', err);
+            setConnectionStatus('error', 'CHYBA SIGNALIZÁCIE');
+            showToast(`Chyba spojenia: ${err.message || err.type}`, 'error');
+          });
+        } catch (err) {
+          console.error(err);
+          setConnectionStatus('error', 'CHYBA ŠIFROVANIA');
+          showToast('Nepodarilo sa inicializovať Web Crypto miestnosť.', 'error');
+        }
+      }
+
+      function handleHostIncomingConnection(incomingConn) {
+        // Ochrana: Maximálne 2 zariadenia v miestnosti (Hostiteľ + 1 hosť)
+        if (state.conn && state.conn.open) {
+          incomingConn.on('open', () => {
+            incomingConn.send(encodeAuthJson({
+              type: 'ERROR',
+              code: 'ROOM_FULL',
+              message: 'Miestnosť je už obsadená (max. 2 zariadenia).'
+            }));
+            setTimeout(() => incomingConn.close(), 150);
+          });
+          return;
+        }
+
+        if (state.failedAuthCount >= MAX_FAILED_AUTH) {
+          incomingConn.on('open', () => {
+            incomingConn.send(encodeAuthJson({
+              type: 'ERROR',
+              code: 'LOCKED',
+              message: 'Miestnosť bola zablokovaná pre opakované neplatné overenie.'
+            }));
+            setTimeout(() => incomingConn.close(), 150);
+          });
+          return;
+        }
+
+        state.conn = incomingConn;
+        state.authenticated = false;
+        state.authNonce = randomHex(16);
+
+        setConnectionStatus('connecting', 'OVERUJEM PÁROVANIE...');
+        attachConnectionEvents(incomingConn, true);
+      }
+
+      async function connectWithCode(rawInputCode) {
+        const cleanCode = normalizeCode(rawInputCode);
+        if (cleanCode.length !== 8) {
+          showToast('Zadajte platný 8-znakový párovací kód.', 'warn');
+          return;
+        }
+
+        await stopQrScanner();
+        cleanupConnectionOnly();
+
+        state.isHost = false;
+        setConnectionStatus('connecting', 'PRIPÁJAM SA...');
+
+        try {
+          const material = await deriveRoomMaterial(cleanCode);
+          state.roomCode = material.code;
+          state.aesKey = material.aesKey;
+          state.authKey = material.authKey;
+
+          const peer = createPeerInstance();
+          state.peer = peer;
+
+          clearTimeout(state.connectionWatchdog);
+          state.connectionWatchdog = setTimeout(() => {
+            if (!state.authenticated && state.peer === peer) {
+              setConnectionStatus('error', 'ČASOVÝ LIMIT SPOJENIA');
+              showToast('Nepodarilo sa nadviazať WebRTC spojenie. Skontrolujte kód alebo sieť (NAT/TURN).', 'error');
+              cleanupConnectionOnly();
+            }
+          }, 22000);
+
+          peer.on('open', () => {
+            if (state.peer !== peer) return;
+            const conn = peer.connect(material.peerId, {
+              reliable: true,
+              serialization: 'binary'
+            });
+            state.conn = conn;
+            attachConnectionEvents(conn, false);
+          });
+
+          peer.on('error', (err) => {
+            if (state.peer !== peer) return;
+            clearTimeout(state.connectionWatchdog);
+            console.error('PeerJS client error:', err);
+            if (err && err.type === 'peer-unavailable') {
+              setConnectionStatus('error', 'ZARIADENIE NENÁJDENÉ');
+              showToast('Miestnosť s týmto kódom neexistuje alebo bola zatvorená.', 'error');
+            } else {
+              setConnectionStatus('error', 'CHYBA PRIPOJENIA');
+              showToast(`Chyba pripojenia: ${err.message || err.type}`, 'error');
+            }
+          });
+        } catch (err) {
+          console.error(err);
+          setConnectionStatus('error', 'CHYBA');
+          showToast('Chyba pri príprave šifrovaného spojenia.', 'error');
+        }
+      }
+
+      function attachConnectionEvents(conn, asHost) {
+        conn.on('open', () => {
+          if (state.conn !== conn) return;
+
+          if (conn.peerConnection) {
+            conn.peerConnection.addEventListener('iceconnectionstatechange', () => {
+              const iceState = conn.peerConnection.iceConnectionState;
+              if (iceState === 'failed' || iceState === 'disconnected') {
+                if (state.authenticated) {
+                  handleUnexpectedDisconnect('WebRTC spojenie bolo prerušené.');
+                }
+              }
+            });
+          }
+
+          if (asHost) {
+            conn.send(encodeAuthJson({
+              type: 'AUTH_CHALLENGE',
+              nonce: state.authNonce
+            }));
+          }
+        });
+
+        conn.on('data', async (rawData) => {
+          if (state.conn !== conn) return;
+          try {
+            const packet = await unpackFrame(rawData);
+            if (!packet) return;
+
+            if (packet.isAuth) {
+              await handleAuthPacket(conn, packet.payload);
+              return;
+            }
+
+            if (!state.authenticated) return;
+
+            if (packet.payloadType === PAYLOAD_CONTROL) {
+              const msg = JSON.parse(new TextDecoder().decode(packet.body));
+              await handleControlMessage(msg);
+            } else if (packet.payloadType === PAYLOAD_CHUNK) {
+              await handleIncomingChunk(packet.body);
+            }
+          } catch (err) {
+            console.error('Chyba pri spracovaní prijatých dát:', err);
+          }
+        });
+
+        conn.on('close', () => {
+          if (state.conn === conn) {
+            handleUnexpectedDisconnect('Druhé zariadenie ukončilo spojenie.');
+          }
+        });
+
+        conn.on('error', (err) => {
+          if (state.conn === conn) {
+            console.error('DataConnection error:', err);
+            handleUnexpectedDisconnect('Došlo k sieťovej chybe prenosového kanála.');
+          }
+        });
+      }
+
+      async function handleAuthPacket(conn, msg) {
+        if (msg.type === 'ERROR') {
+          clearTimeout(state.connectionWatchdog);
+          showToast(msg.message || 'Prístup do miestnosti bol odmietnutý.', 'error');
+          setConnectionStatus('error', 'PRÍSTUP ODMIETNUTÝ');
+          cleanupConnectionOnly();
+          return;
+        }
+
+        if (state.isHost && msg.type === 'AUTH_RESPONSE') {
+          const valid = await verifyHmac(state.authKey, state.authNonce, msg.hmac);
+          if (!valid) {
+            state.failedAuthCount += 1;
+            conn.send(encodeAuthJson({
+              type: 'ERROR',
+              code: 'AUTH_FAILED',
+              message: 'Neplatný párovací kód.'
+            }));
+            setTimeout(() => conn.close(), 120);
+            if (state.failedAuthCount >= MAX_FAILED_AUTH) {
+              showToast('Miestnosť uzamknutá po 3 neúspešných pokusoch. Generujem nový kód.', 'warn');
+              startHostRoom();
+            } else {
+              setConnectionStatus('waiting', 'ČAKÁM NA ZARIADENIE');
+            }
+            return;
+          }
+
+          const mutualSig = await signHmac(state.authKey, msg.clientNonce || '');
+          state.authenticated = true;
+          state.remoteDeviceName = sanitizeFileName(msg.deviceName || 'Pripojené zariadenie');
+          conn.send(encodeAuthJson({
+            type: 'AUTH_OK',
+            hmac: mutualSig,
+            deviceName: state.settings.deviceName,
+            e2ee: state.settings.e2ee
+          }));
+          onConnectionAuthenticated();
+          return;
+        }
+
+        if (!state.isHost && msg.type === 'AUTH_CHALLENGE') {
+          const sig = await signHmac(state.authKey, msg.nonce || '');
+          state.authNonce = randomHex(16);
+          conn.send(encodeAuthJson({
+            type: 'AUTH_RESPONSE',
+            hmac: sig,
+            clientNonce: state.authNonce,
+            deviceName: state.settings.deviceName
+          }));
+          return;
+        }
+
+        if (!state.isHost && msg.type === 'AUTH_OK') {
+          const mutualValid = await verifyHmac(state.authKey, state.authNonce, msg.hmac);
+          if (!mutualValid) {
+            showToast('Overenie identity druhého zariadenia zlyhalo.', 'error');
+            cleanupConnectionOnly();
+            return;
+          }
+          clearTimeout(state.connectionWatchdog);
+          state.authenticated = true;
+          state.remoteDeviceName = sanitizeFileName(msg.deviceName || 'Hostiteľské zariadenie');
+          if (msg.e2ee === false) {
+            state.settings.e2ee = false;
+            dom.settingE2ee.checked = false;
+          }
+          onConnectionAuthenticated();
+        }
+      }
+
+      function onConnectionAuthenticated() {
+        setConnectionStatus('connected', 'PRIPOJENÉ');
+        dom.remoteDeviceName.textContent = state.remoteDeviceName;
+        dom.encryptionStatusLabel.textContent = state.settings.e2ee
+          ? 'Web Crypto AES-256-GCM + DTLS aktívne'
+          : 'WebRTC DTLS šifrovanie aktívne';
+
+        dom.pairingControlsWrap.classList.add('hidden');
+        dom.connectedPeerCard.classList.add('visible');
+        dom.btnDisconnect.classList.remove('hidden');
+
+        enableTransferControls(true);
+        showToast(`Spojenie so zariadením "${state.remoteDeviceName}" bolo úspešne nadviazané!`, 'success');
+      }
+
+      function enableTransferControls(enabled) {
+        dom.btnSelectFiles.disabled = !enabled;
+        if (enabled) {
+          dom.dropzone.classList.remove('disabled');
+          dom.dropzoneTitle.textContent = 'Pretiahnite súbory sem alebo kliknite pre výber';
+          dom.dropzoneSubtitle.textContent = 'Prenos prebieha priamo medzi zariadeniami cez WebRTC DataChannel (max 2 GB / súbor).';
+        } else {
+          dom.dropzone.classList.add('disabled');
+          dom.dropzoneTitle.textContent = 'Najprv pripojte druhé zariadenie';
+          dom.dropzoneSubtitle.textContent = 'Po nadviazaní WebRTC spojenia môžete odosielať viac súborov naraz.';
+        }
+      }
+
+      /* ==========================================================================
+       * QR KÓD GENERÁTOR A SKENER
+       * ========================================================================== */
+      function renderQrPlaceholder(text) {
+        dom.qrContainer.innerHTML = `<div class="qr-placeholder">${text}</div>`;
+      }
+
+      function buildPairingUrl(code) {
+        const cleanUrl = `${window.location.origin}${window.location.pathname}`;
+        return `${cleanUrl}?pair=${encodeURIComponent(code)}`;
+      }
+
+      function renderQrCode(code) {
+        dom.qrContainer.innerHTML = '';
+        if (typeof QRCode === 'undefined') {
+          renderQrPlaceholder('Knižnica QR kódu sa načítava...');
+          return;
+        }
+        const url = buildPairingUrl(code);
+        new QRCode(dom.qrContainer, {
+          text: url,
+          width: 184,
+          height: 184,
+          colorDark: '#0b0618',
+          colorLight: '#ffffff',
+          correctLevel: QRCode.CorrectLevel.M
+        });
+      }
+
+      function parseScannedQrPayload(decodedText) {
+        const text = String(decodedText || '').trim();
+        try {
+          if (text.startsWith('http://') || text.startsWith('https://')) {
+            const url = new URL(text);
+            const pair = url.searchParams.get('pair');
+            if (pair) return normalizeCode(pair);
+          }
+        } catch {
+          // Nie je URL, skúsime ako surový kód
+        }
+        return normalizeCode(text);
+      }
+
+      async function toggleQrScanner() {
+        if (state.scannerRunning) {
+          await stopQrScanner();
+          return;
+        }
+
+        if (typeof Html5Qrcode === 'undefined') {
+          showToast('QR skener sa ešte načítava, skúste o chvíľu.', 'warn');
+          return;
+        }
+
+        dom.scannerBox.classList.add('active');
+        dom.scannerBtnLabel.textContent = 'Zastaviť kameru';
+
+        try {
+          state.qrScanner = new Html5Qrcode('qr-reader');
+          state.scannerRunning = true;
+
+          const onSuccess = async (decodedText) => {
+            const code = parseScannedQrPayload(decodedText);
+            if (code.length === 8) {
+              dom.inputPairingCode.value = formatCodeDisplay(code);
+              await stopQrScanner();
+              connectWithCode(code);
+            }
+          };
+
+          const config = { fps: 10, qrbox: { width: 220, height: 220 } };
+          try {
+            await state.qrScanner.start({ facingMode: 'environment' }, config, onSuccess, () => {});
+          } catch {
+            const cameras = await Html5Qrcode.getCameras();
+            if (!cameras || cameras.length === 0) {
+              throw new Error('Nebola nájdená žiadna kamera.');
+            }
+            await state.qrScanner.start(cameras[0].id, config, onSuccess, () => {});
+          }
+        } catch (err) {
+          console.error('QR Scanner error:', err);
+          showToast(`Kameru sa nepodarilo spustiť: ${err.message || err}`, 'error');
+          await stopQrScanner();
+        }
+      }
+
+      async function stopQrScanner() {
+        if (state.qrScanner) {
+          try {
+            if (state.scannerRunning) {
+              await state.qrScanner.stop();
+            }
+            state.qrScanner.clear();
+          } catch {
+            // Ignorovať ak už zastavený
+          }
+        }
+        state.qrScanner = null;
+        state.scannerRunning = false;
+        dom.scannerBox.classList.remove('active');
+        dom.scannerBtnLabel.textContent = 'Skenovať QR kamerou';
+      }
+
+      async function scanQrFromFile(file) {
+        if (!file || typeof Html5Qrcode === 'undefined') return;
+        await stopQrScanner();
+        const fileScanner = new Html5Qrcode('qr-reader');
+        try {
+          const decodedText = await fileScanner.scanFile(file, false);
+          const code = parseScannedQrPayload(decodedText);
+          if (code.length === 8) {
+            dom.inputPairingCode.value = formatCodeDisplay(code);
+            connectWithCode(code);
+          } else {
+            showToast('Obrázok neobsahuje platný párovací kód GROOVE TRANSFER.', 'warn');
+          }
+        } catch {
+          showToast('V obrázku sa nepodarilo rozpoznať QR kód.', 'error');
+        } finally {
+          try { fileScanner.clear(); } catch {}
+          dom.qrImageFileInput.value = '';
+        }
+      }
+
+      /* ==========================================================================
+       * PRENOS SÚBOROV (ODOSIELANIE PO BLOKOCH SO SPÄTNÝM TLAKOM)
+       * ========================================================================== */
+      function queueFilesForSending(fileList) {
+        if (!state.authenticated || !state.conn || !state.conn.open) {
+          showToast('Najprv pripojte druhé zariadenie.', 'warn');
+          return;
+        }
+
+        const files = Array.from(fileList || []);
+        if (files.length === 0) return;
+
+        let projectedSessionBytes = state.sessionTotalBytes;
+        for (const t of state.outgoingQueue) projectedSessionBytes += t.size;
+        if (state.activeOutgoing) projectedSessionBytes += (state.activeOutgoing.size - state.activeOutgoing.bytesConfirmed);
+
+        let addedCount = 0;
+        for (const file of files) {
+          if (file.size <= 0) {
+            showToast(`Súbor "${file.name}" je prázdny (0 B) a bol preskočený.`, 'warn');
+            continue;
+          }
+          if (file.size > MAX_FILE_BYTES) {
+            showToast(`Súbor "${file.name}" presahuje limit 2 GB na jeden súbor.`, 'error');
+            continue;
+          }
+          if (projectedSessionBytes + file.size > MAX_SESSION_BYTES) {
+            showToast(`Pridaním "${file.name}" by bol prekročený limit 10 GB na reláciu.`, 'error');
+            continue;
+          }
+
+          projectedSessionBytes += file.size;
+          const transfer = {
+            transferId: state.nextTransferId++,
+            direction: 'out',
+            file,
+            name: sanitizeFileName(file.name),
+            mimeType: file.type || 'application/octet-stream',
+            size: file.size,
+            bytesRead: 0,
+            bytesConfirmed: 0,
+            speedBps: 0,
+            etaSeconds: Infinity,
+            status: 'queued',
+            cancelled: false,
+            lastSampleTime: 0,
+            lastSampleBytes: 0,
+            resolveAck: null,
+            rejectAck: null
+          };
+          state.outgoingQueue.push(transfer);
+          addedCount++;
+        }
+
+        if (addedCount > 0) {
+          renderActiveTransfers();
+          processOutgoingQueue();
+        }
+      }
+
+      async function processOutgoingQueue() {
+        if (state.isSendingQueue) return;
+        state.isSendingQueue = true;
+
+        try {
+          while (state.outgoingQueue.length > 0) {
+            if (!state.authenticated || !state.conn || !state.conn.open) break;
+
+            const transfer = state.outgoingQueue.shift();
+            if (transfer.cancelled) continue;
+
+            state.activeOutgoing = transfer;
+            await sendSingleFile(transfer);
+            state.activeOutgoing = null;
+            renderActiveTransfers();
+          }
+        } finally {
+          state.isSendingQueue = false;
+          state.activeOutgoing = null;
+          renderActiveTransfers();
+        }
+      }
+
+      async function sendSingleFile(transfer) {
+        transfer.status = 'transferring';
+        transfer.lastSampleTime = performance.now();
+        transfer.lastSampleBytes = 0;
+        renderActiveTransfers();
+
+        const chunkSize = Number(state.settings.chunkSize) || 65536;
+        const totalChunks = Math.ceil(transfer.size / chunkSize);
+
+        // Odoslanie hlavičky súboru a čakanie na potvrdenie prijatia
+        const ackPromise = new Promise((resolve, reject) => {
+          transfer.resolveAck = resolve;
+          transfer.rejectAck = reject;
+        });
+
+        await sendControlMessage({
+          type: 'FILE_START',
+          transferId: transfer.transferId,
+          name: transfer.name,
+          mimeType: transfer.mimeType,
+          size: transfer.size,
+          totalChunks,
+          chunkSize
+        });
+
+        const completionPromise = new Promise((resolve, reject) => {
+          transfer.resolveComplete = resolve;
+          transfer.rejectComplete = reject;
+        });
+
+        try {
+          await ackPromise;
+        } catch (err) {
+          if (!transfer.cancelled) {
+            addHistoryEntry(transfer, 'error', err.message || 'Prijímateľ odmietol súbor.');
+          }
+          return;
+        }
+
+        let chunkIndex = 0;
+        let offset = 0;
+        let lastUiUpdate = 0;
+
+        try {
+          while (offset < transfer.size) {
+            if (transfer.cancelled) throw new Error('CANCELLED_BY_USER');
+            if (!state.conn || !state.conn.open || !state.authenticated) {
+              throw new Error('CONNECTION_LOST');
+            }
+
+            const end = Math.min(offset + chunkSize, transfer.size);
+            const slice = transfer.file.slice(offset, end);
+            const arrayBuf = await slice.arrayBuffer();
+            const chunkBytes = new Uint8Array(arrayBuf);
+
+            // Rámec: [1B PAYLOAD_CHUNK][4B transferId][4B chunkIndex][data]
+            const inner = new Uint8Array(9 + chunkBytes.byteLength);
+            const view = new DataView(inner.buffer);
+            view.setUint8(0, PAYLOAD_CHUNK);
+            view.setUint32(1, transfer.transferId, false);
+            view.setUint32(5, chunkIndex, false);
+            inner.set(chunkBytes, 9);
+
+            const frame = await packEncryptedFrame(inner);
+
+            // Kontrola spätného tlaku WebRTC DataChannel
+            await waitForBufferDrain(state.conn.dataChannel);
+
+            if (transfer.cancelled) throw new Error('CANCELLED_BY_USER');
+            if (!state.conn || !state.conn.open) throw new Error('CONNECTION_LOST');
+
+            state.conn.send(frame);
+
+            offset = end;
+            chunkIndex++;
+            transfer.bytesRead = offset;
+
+            // Výpočet reálne odoslaných bajtov mimo neodoslaného bufferu
+            const dcBuffered = state.conn.dataChannel ? state.conn.dataChannel.bufferedAmount : 0;
+            const drainedBytes = Math.max(transfer.bytesConfirmed, Math.max(0, offset - dcBuffered));
+
+            const now = performance.now();
+            if (now - lastUiUpdate >= 120 || offset === transfer.size) {
+              updateTransferMetrics(transfer, drainedBytes, now);
+              updateTransferDomRow(transfer);
+              lastUiUpdate = now;
+            }
+          }
+
+          await sendControlMessage({
+            type: 'FILE_EOF',
+            transferId: transfer.transferId,
+            totalChunks
+          });
+
+          // Počkáme na potvrdenie prijímateľa, že všetky bloky boli uložené
+          await completionPromise;
+
+          transfer.bytesConfirmed = transfer.size;
+          transfer.status = 'completed';
+          state.sessionTotalBytes += transfer.size;
+          updateSessionUsageUi();
+          addHistoryEntry(transfer, 'done');
+          showToast(`Súbor "${transfer.name}" bol úspešne odoslaný.`, 'success');
+        } catch (err) {
+          if (err.message === 'CANCELLED_BY_USER' || transfer.cancelled) {
+            addHistoryEntry(transfer, 'cancelled');
+          } else {
+            addHistoryEntry(transfer, 'error', 'Spojenie bolo prerušené.');
+          }
+        }
+      }
+
+      function updateTransferMetrics(transfer, currentBytes, now) {
+        const clamped = Math.min(transfer.size, Math.max(transfer.bytesConfirmed, currentBytes));
+        transfer.bytesConfirmed = clamped;
+
+        const dt = (now - transfer.lastSampleTime) / 1000;
+        if (dt >= 0.25) {
+          const deltaBytes = clamped - transfer.lastSampleBytes;
+          const instantBps = deltaBytes / dt;
+          transfer.speedBps = transfer.speedBps > 0
+            ? (transfer.speedBps * 0.65 + instantBps * 0.35)
+            : instantBps;
+          transfer.lastSampleTime = now;
+          transfer.lastSampleBytes = clamped;
+        }
+
+        const remainingBytes = transfer.size - clamped;
+        transfer.etaSeconds = transfer.speedBps > 1024
+          ? remainingBytes / transfer.speedBps
+          : Infinity;
+      }
+
+      /* ==========================================================================
+       * PRIJÍMANIE SÚBOROV (OPFS STREAMING ALEBO BLOB FALLBACK)
+       * ========================================================================== */
+      async function createIncomingStorageWriter(transferId, fileName, mimeType) {
+        // Pokus o streamovanie priamo do OPFS (Origin Private File System) bez zaťaženia RAM
+        try {
+          if (
+            navigator.storage &&
+            typeof navigator.storage.getDirectory === 'function' &&
+            typeof FileSystemFileHandle !== 'undefined' &&
+            typeof FileSystemFileHandle.prototype.createWritable === 'function'
+          ) {
+            const root = await navigator.storage.getDirectory();
+            const opfsName = `gt_tmp_${transferId}_${Date.now()}.bin`;
+            const handle = await root.getFileHandle(opfsName, { create: true });
+            const writable = await handle.createWritable();
+            return {
+              kind: 'opfs',
+              opfsName,
+              handle,
+              writable,
+              async write(uint8) {
+                await writable.write(uint8);
+              },
+              async finalize() {
+                await writable.close();
+                const file = await handle.getFile();
+                return new Blob([file], { type: mimeType || 'application/octet-stream' });
+              },
+              async abort() {
+                try { await writable.abort(); } catch {}
+                try { await root.removeEntry(opfsName); } catch {}
+              },
+              async disposeFile() {
+                try { await root.removeEntry(opfsName); } catch {}
+              }
+            };
+          }
+        } catch (err) {
+          console.warn('OPFS createWritable nedostupné, použijem pamäťový Blob fallback:', err);
+        }
+
+        // Fallback: ukladanie blokov v pamäti prehliadača
+        const chunks = [];
+        return {
+          kind: 'memory',
+          async write(uint8) {
+            chunks.push(new Uint8Array(uint8));
+          },
+          async finalize() {
+            const blob = new Blob(chunks, { type: mimeType || 'application/octet-stream' });
+            chunks.length = 0;
+            return blob;
+          },
+          async abort() {
+            chunks.length = 0;
+          },
+          async disposeFile() {
+            chunks.length = 0;
+          }
+        };
+      }
+
+      async function handleControlMessage(msg) {
+        switch (msg.type) {
+          case 'FILE_START': {
+            const fileSize = Number(msg.size);
+            const transferId = Number(msg.transferId);
+            const safeName = sanitizeFileName(msg.name);
+
+            if (!Number.isFinite(fileSize) || fileSize <= 0 || fileSize > MAX_FILE_BYTES) {
+              await sendControlMessage({
+                type: 'FILE_REJECT',
+                transferId,
+                reason: 'Súbor presahuje maximálny limit 2 GB.'
+              });
+              return;
+            }
+
+            if (state.sessionTotalBytes + fileSize > MAX_SESSION_BYTES) {
+              await sendControlMessage({
+                type: 'FILE_REJECT',
+                transferId,
+                reason: 'Prekročený limit relácie 10 GB.'
+              });
+              return;
+            }
+
+            const writer = await createIncomingStorageWriter(transferId, safeName, msg.mimeType);
+            const incoming = {
+              transferId,
+              direction: 'in',
+              name: safeName,
+              mimeType: msg.mimeType || 'application/octet-stream',
+              size: fileSize,
+              totalChunks: Number(msg.totalChunks),
+              expectedChunkIndex: 0,
+              bytesConfirmed: 0,
+              speedBps: 0,
+              etaSeconds: Infinity,
+              status: 'transferring',
+              cancelled: false,
+              lastSampleTime: performance.now(),
+              lastSampleBytes: 0,
+              lastAckSentBytes: 0,
+              lastUiUpdate: 0,
+              writer,
+              writeQueue: Promise.resolve()
+            };
+
+            state.incomingTransfers.set(transferId, incoming);
+            renderActiveTransfers();
+
+            await sendControlMessage({ type: 'FILE_ACCEPT', transferId });
+            break;
+          }
+
+          case 'FILE_ACCEPT': {
+            if (state.activeOutgoing && state.activeOutgoing.transferId === msg.transferId && state.activeOutgoing.resolveAck) {
+              state.activeOutgoing.resolveAck();
+            }
+            break;
+          }
+
+          case 'FILE_REJECT': {
+            if (state.activeOutgoing && state.activeOutgoing.transferId === msg.transferId && state.activeOutgoing.rejectAck) {
+              state.activeOutgoing.rejectAck(new Error(msg.reason || 'Súbor bol odmietnutý.'));
+            }
+            break;
+          }
+
+          case 'PROGRESS_ACK': {
+            if (state.activeOutgoing && state.activeOutgoing.transferId === msg.transferId) {
+              const now = performance.now();
+              updateTransferMetrics(state.activeOutgoing, Number(msg.receivedBytes) || 0, now);
+              updateTransferDomRow(state.activeOutgoing);
+            }
+            break;
+          }
+
+          case 'FILE_EOF': {
+            const incoming = state.incomingTransfers.get(Number(msg.transferId));
+            if (!incoming || incoming.cancelled) return;
+
+            // Počkáme na dokončenie všetkých zápisov na disk/pamäť
+            await incoming.writeQueue;
+            if (incoming.cancelled) return;
+
+            const blob = await incoming.writer.finalize();
+            const url = URL.createObjectURL(blob);
+            state.objectUrls.push(url);
+
+            incoming.bytesConfirmed = incoming.size;
+            incoming.status = 'completed';
+            state.sessionTotalBytes += incoming.size;
+            updateSessionUsageUi();
+
+            await sendControlMessage({
+              type: 'FILE_COMPLETE_ACK',
+              transferId: incoming.transferId
+            });
+
+            state.incomingTransfers.delete(incoming.transferId);
+            addHistoryEntry(incoming, 'done', '', url, incoming.writer);
+            renderActiveTransfers();
+
+            if (state.settings.autoDownload) {
+              triggerBrowserDownload(url, incoming.name);
+            }
+            showToast(`Súbor "${incoming.name}" bol úspešne prijatý.`, 'success');
+            break;
+          }
+
+          case 'FILE_COMPLETE_ACK': {
+            if (state.activeOutgoing && state.activeOutgoing.transferId === msg.transferId && state.activeOutgoing.resolveComplete) {
+              state.activeOutgoing.resolveComplete();
+            }
+            break;
+          }
+
+          case 'FILE_CANCEL': {
+            const tid = Number(msg.transferId);
+            if (state.activeOutgoing && state.activeOutgoing.transferId === tid) {
+              state.activeOutgoing.cancelled = true;
+              if (state.activeOutgoing.rejectAck) state.activeOutgoing.rejectAck(new Error('CANCELLED_BY_USER'));
+              if (state.activeOutgoing.rejectComplete) state.activeOutgoing.rejectComplete(new Error('CANCELLED_BY_USER'));
+            }
+            const queuedIdx = state.outgoingQueue.findIndex(t => t.transferId === tid);
+            if (queuedIdx !== -1) {
+              const removed = state.outgoingQueue.splice(queuedIdx, 1)[0];
+              addHistoryEntry(removed, 'cancelled');
+            }
+            const incoming = state.incomingTransfers.get(tid);
+            if (incoming) {
+              incoming.cancelled = true;
+              state.incomingTransfers.delete(tid);
+              await incoming.writeQueue.catch(() => {});
+              await incoming.writer.abort();
+              addHistoryEntry(incoming, 'cancelled');
+            }
+            renderActiveTransfers();
+            showToast('Prenos súboru bol zrušený druhým zariadením.', 'warn');
+            break;
+          }
+
+          case 'DISCONNECT_NOTICE': {
+            handleUnexpectedDisconnect('Druhé zariadenie sa odpojilo.');
+            break;
+          }
+        }
+      }
+
+      async function handleIncomingChunk(bodyBytes) {
+        if (bodyBytes.byteLength < 8) return;
+        const view = new DataView(bodyBytes.buffer, bodyBytes.byteOffset, bodyBytes.byteLength);
+        const transferId = view.getUint32(0, false);
+        const chunkIndex = view.getUint32(4, false);
+        const chunkPayload = bodyBytes.subarray(8);
+
+        const incoming = state.incomingTransfers.get(transferId);
+        if (!incoming || incoming.cancelled) return;
+
+        if (chunkIndex !== incoming.expectedChunkIndex) {
+          console.warn(`Neočakávaný index bloku: prišiel ${chunkIndex}, očakávaný ${incoming.expectedChunkIndex}`);
+          return;
+        }
+        incoming.expectedChunkIndex++;
+
+        if (incoming.bytesConfirmed + chunkPayload.byteLength > incoming.size) {
+          incoming.cancelled = true;
+          state.incomingTransfers.delete(transferId);
+          await incoming.writer.abort();
+          addHistoryEntry(incoming, 'error', 'Veľkosť dát prekročila deklarovanú veľkosť.');
+          renderActiveTransfers();
+          return;
+        }
+
+        const chunkCopy = new Uint8Array(chunkPayload);
+        incoming.writeQueue = incoming.writeQueue.then(() => incoming.writer.write(chunkCopy));
+
+        incoming.bytesConfirmed += chunkCopy.byteLength;
+        const now = performance.now();
+        updateTransferMetrics(incoming, incoming.bytesConfirmed, now);
+
+        if (now - incoming.lastUiUpdate >= 120 || incoming.bytesConfirmed === incoming.size) {
+          updateTransferDomRow(incoming);
+          incoming.lastUiUpdate = now;
+        }
+
+        if (incoming.bytesConfirmed - incoming.lastAckSentBytes >= 512 * 1024 || incoming.bytesConfirmed === incoming.size) {
+          incoming.lastAckSentBytes = incoming.bytesConfirmed;
+          sendControlMessage({
+            type: 'PROGRESS_ACK',
+            transferId,
+            receivedBytes: incoming.bytesConfirmed
+          });
+        }
+      }
+
+      async function cancelTransfer(transferId) {
+        // Odosielaný aktívny prenos
+        if (state.activeOutgoing && state.activeOutgoing.transferId === transferId) {
+          state.activeOutgoing.cancelled = true;
+          if (state.activeOutgoing.rejectAck) state.activeOutgoing.rejectAck(new Error('CANCELLED_BY_USER'));
+          if (state.activeOutgoing.rejectComplete) state.activeOutgoing.rejectComplete(new Error('CANCELLED_BY_USER'));
+          await sendControlMessage({ type: 'FILE_CANCEL', transferId });
+          renderActiveTransfers();
+          return;
+        }
+
+        // Odosielaný vo fronte
+        const idx = state.outgoingQueue.findIndex(t => t.transferId === transferId);
+        if (idx !== -1) {
+          const item = state.outgoingQueue.splice(idx, 1)[0];
+          item.cancelled = true;
+          addHistoryEntry(item, 'cancelled');
+          renderActiveTransfers();
+          return;
+        }
+
+        // Prijímaný prenos
+        const incoming = state.incomingTransfers.get(transferId);
+        if (incoming) {
+          incoming.cancelled = true;
+          state.incomingTransfers.delete(transferId);
+          await incoming.writeQueue.catch(() => {});
+          await incoming.writer.abort();
+          await sendControlMessage({ type: 'FILE_CANCEL', transferId });
+          addHistoryEntry(incoming, 'cancelled');
+          renderActiveTransfers();
+        }
+      }
+
+      function triggerBrowserDownload(url, fileName) {
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = fileName;
+        a.style.display = 'none';
+        document.body.appendChild(a);
+        a.click();
+        setTimeout(() => a.remove(), 300);
+      }
+
+      /* ==========================================================================
+       * VYKRESĽOVANIE UI PRE PRENOSY A HISTÓRIU
+       * ========================================================================== */
+      function getAllActiveTransfers() {
+        const list = [];
+        if (state.activeOutgoing) list.push(state.activeOutgoing);
+        for (const item of state.outgoingQueue) list.push(item);
+        for (const item of state.incomingTransfers.values()) list.push(item);
+        return list;
+      }
+
+      function renderActiveTransfers() {
+        const list = getAllActiveTransfers();
+        dom.activeTransfersList.innerHTML = '';
+
+        if (list.length === 0) {
+          const empty = document.createElement('div');
+          empty.className = 'empty-state';
+          empty.textContent = 'Momentálne neprebieha žiadny prenos súborov.';
+          dom.activeTransfersList.appendChild(empty);
+          return;
+        }
+
+        for (const t of list) {
+          const row = document.createElement('div');
+          row.className = 'transfer-item';
+          row.id = `transfer-row-${t.transferId}`;
+
+          const top = document.createElement('div');
+          top.className = 'transfer-top';
+
+          const info = document.createElement('div');
+          info.className = 'transfer-file-info';
+
+          const badge = document.createElement('span');
+          badge.className = `dir-badge ${t.direction}`;
+          badge.textContent = t.direction === 'out' ? 'ODOSLANIE' : 'PRÍJEM';
+
+          const textWrap = document.createElement('div');
+          textWrap.style.minWidth = '0';
+
+          const nameEl = document.createElement('div');
+          nameEl.className = 'file-name';
+          nameEl.textContent = t.name;
+
+          const sizeEl = document.createElement('div');
+          sizeEl.className = 'file-size';
+          sizeEl.textContent = formatBytes(t.size);
+
+          textWrap.appendChild(nameEl);
+          textWrap.appendChild(sizeEl);
+          info.appendChild(badge);
+          info.appendChild(textWrap);
+
+          const cancelBtn = document.createElement('button');
+          cancelBtn.type = 'button';
+          cancelBtn.className = 'btn btn-danger btn-sm';
+          cancelBtn.textContent = 'ZRUŠIŤ PRENOS';
+          cancelBtn.addEventListener('click', () => cancelTransfer(t.transferId));
+
+          top.appendChild(info);
+          top.appendChild(cancelBtn);
+
+          const track = document.createElement('div');
+          track.className = 'progress-track';
+          const fill = document.createElement('div');
+          fill.className = 'progress-fill';
+          fill.id = `transfer-fill-${t.transferId}`;
+          track.appendChild(fill);
+
+          const stats = document.createElement('div');
+          stats.className = 'transfer-stats';
+          stats.id = `transfer-stats-${t.transferId}`;
+
+          row.appendChild(top);
+          row.appendChild(track);
+          row.appendChild(stats);
+          dom.activeTransfersList.appendChild(row);
+
+          updateTransferDomRow(t);
+        }
+      }
+
+      function updateTransferDomRow(t) {
+        const fill = document.getElementById(`transfer-fill-${t.transferId}`);
+        const stats = document.getElementById(`transfer-stats-${t.transferId}`);
+        if (!fill || !stats) return;
+
+        const pct = t.size > 0 ? Math.min(100, (t.bytesConfirmed / t.size) * 100) : 0;
+        fill.style.width = `${pct.toFixed(1)}%`;
+
+        const speedMbps = (t.speedBps / (1024 * 1024)).toFixed(2);
+        const etaText = t.status === 'queued' ? 'Čaká vo fronte...' : `Zostáva: ${formatDuration(t.etaSeconds)}`;
+
+        stats.innerHTML = '';
+        const leftSpan = document.createElement('span');
+        leftSpan.innerHTML = `<span class="stat-highlight">${pct.toFixed(1)}%</span> (${formatBytes(t.bytesConfirmed)} / ${formatBytes(t.size)})`;
+
+        const rightSpan = document.createElement('span');
+        rightSpan.textContent = t.status === 'queued' ? etaText : `${speedMbps} MB/s • ${etaText}`;
+
+        stats.appendChild(leftSpan);
+        stats.appendChild(rightSpan);
+      }
+
+      function addHistoryEntry(transfer, status, note = '', downloadUrl = null, writerRef = null) {
+        state.history.unshift({
+          id: transfer.transferId,
+          direction: transfer.direction,
+          name: transfer.name,
+          size: transfer.size,
+          status,
+          note,
+          downloadUrl,
+          writerRef,
+          timestamp: new Date().toLocaleTimeString('sk-SK', { hour: '2-digit', minute: '2-digit', second: '2-digit' })
+        });
+        renderHistory();
+      }
+
+      function renderHistory() {
+        dom.historyList.innerHTML = '';
+        if (state.history.length === 0) {
+          const empty = document.createElement('div');
+          empty.className = 'empty-state';
+          empty.textContent = 'História aktuálnej relácie je prázdna. Všetky údaje sa po odpojení automaticky vymažú.';
+          dom.historyList.appendChild(empty);
+          return;
+        }
+
+        for (const item of state.history) {
+          const row = document.createElement('div');
+          row.className = 'history-item';
+
+          const meta = document.createElement('div');
+          meta.className = 'history-meta';
+
+          const badge = document.createElement('span');
+          badge.className = `dir-badge ${item.direction}`;
+          badge.textContent = item.direction === 'out' ? 'ODOSLANÉ' : 'PRIJATÉ';
+
+          const info = document.createElement('div');
+          info.style.minWidth = '0';
+
+          const nameEl = document.createElement('div');
+          nameEl.className = 'file-name';
+          nameEl.textContent = item.name;
+
+          const subEl = document.createElement('div');
+          subEl.className = 'file-size';
+          subEl.textContent = `${formatBytes(item.size)} • ${item.timestamp}${item.note ? ' • ' + item.note : ''}`;
+
+          info.appendChild(nameEl);
+          info.appendChild(subEl);
+          meta.appendChild(badge);
+          meta.appendChild(info);
+
+          const actions = document.createElement('div');
+          actions.style.display = 'flex';
+          actions.style.alignItems = 'center';
+          actions.style.gap = '8px';
+
+          const statusBadge = document.createElement('span');
+          statusBadge.className = `history-status ${item.status}`;
+          statusBadge.textContent = item.status === 'done'
+            ? 'Dokončené'
+            : item.status === 'cancelled'
+              ? 'Zrušené'
+              : 'Prerušené';
+
+          actions.appendChild(statusBadge);
+
+          if (item.downloadUrl && item.status === 'done') {
+            const dlBtn = document.createElement('button');
+            dlBtn.type = 'button';
+            dlBtn.className = 'btn btn-blue btn-sm';
+            dlBtn.textContent = 'Stiahnuť';
+            dlBtn.addEventListener('click', () => triggerBrowserDownload(item.downloadUrl, item.name));
+            actions.appendChild(dlBtn);
+          }
+
+          row.appendChild(meta);
+          row.appendChild(actions);
+          dom.historyList.appendChild(row);
+        }
+      }
+
+      function updateSessionUsageUi() {
+        const pct = Math.min(100, (state.sessionTotalBytes / MAX_SESSION_BYTES) * 100);
+        dom.sessionUsageText.textContent = `${formatBytes(state.sessionTotalBytes)} / 10 GB`;
+        dom.sessionUsageBar.style.width = `${pct.toFixed(1)}%`;
+      }
+
+      /* ==========================================================================
+       * UKONČENIE RELÁCIE A AUTOMATICKÉ VYMAZANIE ÚDAJOV MIESTNOSTI
+       * ========================================================================== */
+      function cleanupConnectionOnly() {
+        clearTimeout(state.connectionWatchdog);
+        state.authenticated = false;
+        state.authNonce = '';
+        state.failedAuthCount = 0;
+        state.remoteDeviceName = '';
+
+        if (state.conn) {
+          try { state.conn.close(); } catch {}
+          state.conn = null;
+        }
+        if (state.peer) {
+          try { state.peer.destroy(); } catch {}
+          state.peer = null;
+        }
+
+        state.roomCode = '';
+        state.aesKey = null;
+        state.authKey = null;
+      }
+
+      async function wipeRoomAndSessionData() {
+        // Zrušenie aktívnych prenosov
+        if (state.activeOutgoing) {
+          state.activeOutgoing.cancelled = true;
+          if (state.activeOutgoing.rejectAck) state.activeOutgoing.rejectAck(new Error('DISCONNECTED'));
+          if (state.activeOutgoing.rejectComplete) state.activeOutgoing.rejectComplete(new Error('DISCONNECTED'));
+          state.activeOutgoing = null;
+        }
+        state.outgoingQueue = [];
+
+        for (const incoming of state.incomingTransfers.values()) {
+          incoming.cancelled = true;
+          try { await incoming.writeQueue; } catch {}
+          try { await incoming.writer.abort(); } catch {}
+        }
+        state.incomingTransfers.clear();
+
+        // Uvoľnenie stiahnutých URL a OPFS dočasných súborov
+        for (const item of state.history) {
+          if (item.writerRef && typeof item.writerRef.disposeFile === 'function') {
+            try { await item.writerRef.disposeFile(); } catch {}
+          }
+        }
+        for (const url of state.objectUrls) {
+          try { URL.revokeObjectURL(url); } catch {}
+        }
+        state.objectUrls = [];
+        state.history = [];
+        state.sessionTotalBytes = 0;
+        updateSessionUsageUi();
+        renderHistory();
+        renderActiveTransfers();
+
+        cleanupConnectionOnly();
+
+        dom.connectedPeerCard.classList.remove('visible');
+        dom.pairingControlsWrap.classList.remove('hidden');
+        dom.btnDisconnect.classList.add('hidden');
+        dom.inputPairingCode.value = '';
+        enableTransferControls(false);
+      }
+
+      async function handleUnexpectedDisconnect(reasonMessage) {
+        if (!state.peer && !state.conn) return;
+        showToast(reasonMessage, 'warn');
+        await wipeRoomAndSessionData();
+        setConnectionStatus('disconnected', 'ODPOJENÉ');
+        if (state.pairTab === 'host') {
+          startHostRoom();
+        }
+      }
+
+      async function userDisconnect() {
+        if (state.conn && state.conn.open && state.authenticated) {
+          try {
+            await sendControlMessage({ type: 'DISCONNECT_NOTICE' });
+          } catch {}
+        }
+        await wipeRoomAndSessionData();
+        setConnectionStatus('disconnected', 'ODPOJENÉ');
+        showToast('Relácia bola ukončená a všetky údaje miestnosti boli vymazané.', 'info');
+        if (state.pairTab === 'host') {
+          startHostRoom();
+        }
+      }
+
+      /* ==========================================================================
+       * PREPÍNANIE REŽIMOV A NASTAVENIA
+       * ========================================================================== */
+      function switchMode(newMode) {
+        state.mode = newMode;
+        dom.btnModeSend.classList.toggle('active', newMode === 'send');
+        dom.btnModeReceive.classList.toggle('active', newMode === 'receive');
+
+        if (!state.authenticated) {
+          if (newMode === 'send') {
+            switchPairTab('host');
+          } else {
+            switchPairTab('join');
+          }
+        }
+      }
+
+      function switchPairTab(tab) {
+        state.pairTab = tab;
+        dom.tabHost.classList.toggle('active', tab === 'host');
+        dom.tabJoin.classList.toggle('active', tab === 'join');
+        dom.panelHost.classList.toggle('hidden', tab !== 'host');
+        dom.panelJoin.classList.toggle('hidden', tab !== 'join');
+
+        if (tab === 'host') {
+          stopQrScanner();
+          if (!state.authenticated && (!state.peer || !state.isHost)) {
+            startHostRoom();
+          }
+        } else {
+          if (!state.authenticated && state.isHost) {
+            cleanupConnectionOnly();
+            setConnectionStatus('disconnected', 'PRIPRAVENÉ NA PRIPOJENIE');
+          }
+        }
+      }
+
+      function openSettingsModal() {
+        dom.settingDeviceName.value = state.settings.deviceName;
+        dom.settingE2ee.checked = state.settings.e2ee;
+        dom.settingAutoDownload.checked = state.settings.autoDownload;
+        dom.settingChunkSize.value = String(state.settings.chunkSize);
+        dom.settingTurnUrl.value = state.settings.turnUrl;
+        dom.settingTurnUser.value = state.settings.turnUser;
+        dom.settingTurnPass.value = state.settings.turnPass;
+        dom.settingsModal.classList.add('open');
+      }
+
+      function saveSettings() {
+        state.settings.deviceName = sanitizeFileName(dom.settingDeviceName.value || detectDefaultDeviceName());
+        state.settings.e2ee = dom.settingE2ee.checked;
+        state.settings.autoDownload = dom.settingAutoDownload.checked;
+        state.settings.chunkSize = Number(dom.settingChunkSize.value) || 65536;
+        state.settings.turnUrl = dom.settingTurnUrl.value.trim();
+        state.settings.turnUser = dom.settingTurnUser.value.trim();
+        state.settings.turnPass = dom.settingTurnPass.value;
+
+        try {
+          localStorage.setItem('groove_transfer_prefs', JSON.stringify({
+            deviceName: state.settings.deviceName,
+            e2ee: state.settings.e2ee,
+            autoDownload: state.settings.autoDownload,
+            chunkSize: state.settings.chunkSize
+          }));
+        } catch {}
+
+        dom.settingsModal.classList.remove('open');
+        showToast('Nastavenia boli uložené.', 'success');
+      }
+
+      function loadSavedSettings() {
+        try {
+          const raw = localStorage.getItem('groove_transfer_prefs');
+          if (!raw) return;
+          const parsed = JSON.parse(raw);
+          if (parsed.deviceName) state.settings.deviceName = parsed.deviceName;
+          if (typeof parsed.e2ee === 'boolean') state.settings.e2ee = parsed.e2ee;
+          if (typeof parsed.autoDownload === 'boolean') state.settings.autoDownload = parsed.autoDownload;
+          if ([16384, 65536, 131072].includes(Number(parsed.chunkSize))) {
+            state.settings.chunkSize = Number(parsed.chunkSize);
+          }
+        } catch {}
+      }
+
+      /* ==========================================================================
+       * INICIALIZÁCIA A EVENT LISTENERS
+       * ========================================================================== */
+      function initEventListeners() {
+        dom.btnModeSend.addEventListener('click', () => switchMode('send'));
+        dom.btnModeReceive.addEventListener('click', () => switchMode('receive'));
+
+        dom.tabHost.addEventListener('click', () => switchPairTab('host'));
+        dom.tabJoin.addEventListener('click', () => switchPairTab('join'));
+
+        dom.btnRegenerateRoom.addEventListener('click', () => startHostRoom());
+
+        dom.btnCopyCode.addEventListener('click', async () => {
+          if (!state.roomCode) return;
+          try {
+            await navigator.clipboard.writeText(formatCodeDisplay(state.roomCode));
+            showToast('Párovací kód bol skopírovaný.', 'success');
+          } catch {
+            showToast('Kopírovanie do schránky zlyhalo.', 'warn');
+          }
+        });
+
+        dom.btnCopyLink.addEventListener('click', async () => {
+          if (!state.roomCode) return;
+          try {
+            await navigator.clipboard.writeText(buildPairingUrl(state.roomCode));
+            showToast('Odkaz na pripojenie bol skopírovaný.', 'success');
+          } catch {
+            showToast('Kopírovanie odkazu zlyhalo.', 'warn');
+          }
+        });
+
+        dom.inputPairingCode.addEventListener('input', (e) => {
+          const clean = normalizeCode(e.target.value);
+          e.target.value = clean.length > 4 ? `${clean.slice(0, 4)}-${clean.slice(4)}` : clean;
+        });
+
+        dom.inputPairingCode.addEventListener('keydown', (e) => {
+          if (e.key === 'Enter') connectWithCode(dom.inputPairingCode.value);
+        });
+
+        dom.btnConnectCode.addEventListener('click', () => {
+          connectWithCode(dom.inputPairingCode.value);
+        });
+
+        dom.btnToggleScanner.addEventListener('click', toggleQrScanner);
+        dom.qrImageFileInput.addEventListener('change', (e) => {
+          if (e.target.files && e.target.files[0]) {
+            scanQrFromFile(e.target.files[0]);
+          }
+        });
+
+        dom.btnDisconnect.addEventListener('click', userDisconnect);
+
+        dom.btnSelectFiles.addEventListener('click', () => {
+          if (state.authenticated) dom.fileInput.click();
+        });
+
+        dom.dropzone.addEventListener('click', () => {
+          if (state.authenticated) dom.fileInput.click();
+        });
+
+        dom.dropzone.addEventListener('keydown', (e) => {
+          if ((e.key === 'Enter' || e.key === ' ') && state.authenticated) {
+            e.preventDefault();
+            dom.fileInput.click();
+          }
+        });
+
+        dom.fileInput.addEventListener('change', (e) => {
+          if (e.target.files && e.target.files.length > 0) {
+            queueFilesForSending(e.target.files);
+            e.target.value = '';
+          }
+        });
+
+        dom.dropzone.addEventListener('dragover', (e) => {
+          e.preventDefault();
+          if (state.authenticated) dom.dropzone.classList.add('dragover');
+        });
+
+        dom.dropzone.addEventListener('dragleave', () => {
+          dom.dropzone.classList.remove('dragover');
+        });
+
+        dom.dropzone.addEventListener('drop', (e) => {
+          e.preventDefault();
+          dom.dropzone.classList.remove('dragover');
+          if (state.authenticated && e.dataTransfer && e.dataTransfer.files.length > 0) {
+            queueFilesForSending(e.dataTransfer.files);
+          }
+        });
+
+        dom.btnClearHistory.addEventListener('click', async () => {
+          for (const item of state.history) {
+            if (item.writerRef && typeof item.writerRef.disposeFile === 'function') {
+              try { await item.writerRef.disposeFile(); } catch {}
+            }
+          }
+          for (const url of state.objectUrls) {
+            try { URL.revokeObjectURL(url); } catch {}
+          }
+          state.objectUrls = [];
+          state.history = [];
+          renderHistory();
+        });
+
+        dom.btnOpenSettings.addEventListener('click', openSettingsModal);
+        dom.btnCloseSettings.addEventListener('click', () => dom.settingsModal.classList.remove('open'));
+        dom.settingsModal.addEventListener('click', (e) => {
+          if (e.target === dom.settingsModal) dom.settingsModal.classList.remove('open');
+        });
+        dom.btnSaveSettings.addEventListener('click', saveSettings);
+
+        window.addEventListener('beforeunload', (e) => {
+          if (state.activeOutgoing || state.incomingTransfers.size > 0) {
+            e.preventDefault();
+            e.returnValue = '';
+          }
+        });
+
+        window.addEventListener('pagehide', () => {
+          if (state.conn && state.conn.open && state.authenticated) {
+            try {
+              state.conn.send(encodeAuthJson({ type: 'ERROR', code: 'BYE', message: 'Peer closed' }));
+            } catch {}
+          }
+          cleanupConnectionOnly();
+        });
+      }
+
+      function bootstrap() {
+        if (!window.isSecureContext || !window.crypto || !window.crypto.subtle) {
+          dom.httpsWarning.classList.add('visible');
+        }
+
+        loadSavedSettings();
+        initEventListeners();
+        updateSessionUsageUi();
+
+        const waitForDeps = setInterval(() => {
+          if (typeof Peer !== 'undefined' && typeof QRCode !== 'undefined') {
+            clearInterval(waitForDeps);
+
+            const params = new URLSearchParams(window.location.search);
+            const pairParam = normalizeCode(params.get('pair'));
+            if (pairParam.length === 8) {
+              const cleanUrl = `${window.location.origin}${window.location.pathname}`;
+              window.history.replaceState({}, document.title, cleanUrl);
+              switchMode('receive');
+              dom.inputPairingCode.value = formatCodeDisplay(pairParam);
+              connectWithCode(pairParam);
+            } else {
+              switchMode('send');
+            }
+          }
+        }, 60);
+      }
+
+      document.addEventListener('DOMContentLoaded', bootstrap);
+    })();
+  </script>
+</body>
+</html>
