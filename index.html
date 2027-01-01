@@ -11,9 +11,11 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
 
-  <!-- Primárne CDN s automatickým záložným prepnutím na cdnjs -->
+  <!-- Overené CDN knižnice s automatickým záložným načítaním -->
   <script src="https://cdn.jsdelivr.net/npm/peerjs@1.5.5/dist/peerjs.min.js"
           onerror="var s=document.createElement('script');s.src='https://cdnjs.cloudflare.com/ajax/libs/peerjs/1.5.5/peerjs.min.js';document.head.appendChild(s);"></script>
+  <script src="https://cdn.jsdelivr.net/npm/mqtt@5.18.1/dist/mqtt.min.js"
+          onerror="var s=document.createElement('script');s.src='https://cdnjs.cloudflare.com/ajax/libs/mqtt/5.18.1/mqtt.min.js';document.head.appendChild(s);"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"
           onerror="var s=document.createElement('script');s.src='https://cdn.jsdelivr.net/npm/qrcodejs@1.0.0/qrcode.min.js';document.head.appendChild(s);"></script>
   <script src="https://cdn.jsdelivr.net/npm/html5-qrcode@2.3.8/html5-qrcode.min.js"
@@ -22,8 +24,8 @@
   <style>
     :root {
       --bg-base: #05040a;
-      --panel-bg: rgba(16, 12, 32, 0.76);
-      --panel-bg-strong: rgba(20, 15, 40, 0.92);
+      --panel-bg: rgba(16, 12, 32, 0.78);
+      --panel-bg-strong: rgba(20, 15, 40, 0.94);
       --panel-border: rgba(168, 85, 247, 0.25);
       --panel-border-hover: rgba(192, 132, 252, 0.58);
       --neon-purple: #a855f7;
@@ -112,76 +114,39 @@
       padding: 16px 22px;
     }
 
-    .brand {
-      display: flex;
-      align-items: center;
-      gap: 14px;
-    }
+    .brand { display: flex; align-items: center; gap: 14px; }
 
     .brand-logo {
-      width: 46px;
-      height: 46px;
-      border-radius: 14px;
+      width: 46px; height: 46px; border-radius: 14px;
       background: linear-gradient(135deg, #7c3aed 0%, #c026d3 55%, #2563eb 100%);
-      display: grid;
-      place-items: center;
+      display: grid; place-items: center;
       box-shadow: 0 0 24px rgba(168, 85, 247, 0.5);
       flex-shrink: 0;
     }
 
-    .brand-logo svg {
-      width: 26px;
-      height: 26px;
-      color: #fff;
-    }
+    .brand-logo svg { width: 26px; height: 26px; color: #fff; }
 
     .brand-text h1 {
-      font-size: 1.35rem;
-      font-weight: 800;
-      letter-spacing: 0.06em;
+      font-size: 1.35rem; font-weight: 800; letter-spacing: 0.06em;
       background: linear-gradient(90deg, #ffffff 0%, #e9d5ff 50%, #c084fc 100%);
-      -webkit-background-clip: text;
-      background-clip: text;
-      color: transparent;
+      -webkit-background-clip: text; background-clip: text; color: transparent;
       line-height: 1.15;
     }
 
-    .brand-text p {
-      font-size: 0.72rem;
-      font-weight: 700;
-      letter-spacing: 0.22em;
-      color: var(--neon-purple);
-      margin-top: 2px;
-    }
+    .brand-text p { font-size: 0.72rem; font-weight: 700; letter-spacing: 0.22em; color: var(--neon-purple); margin-top: 2px; }
 
-    .topbar-controls {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      flex-wrap: wrap;
-    }
+    .topbar-controls { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
 
     .status-pill {
-      display: inline-flex;
-      align-items: center;
-      gap: 9px;
-      padding: 8px 15px;
-      border-radius: 999px;
-      font-size: 0.8rem;
-      font-weight: 700;
-      letter-spacing: 0.04em;
+      display: inline-flex; align-items: center; gap: 9px;
+      padding: 8px 15px; border-radius: 999px;
+      font-size: 0.8rem; font-weight: 700; letter-spacing: 0.04em;
       border: 1px solid rgba(255, 255, 255, 0.12);
       background: rgba(12, 10, 24, 0.85);
       transition: var(--transition);
     }
 
-    .status-dot {
-      width: 9px;
-      height: 9px;
-      border-radius: 50%;
-      background: var(--text-muted);
-    }
-
+    .status-dot { width: 9px; height: 9px; border-radius: 50%; background: var(--text-muted); }
     .status-pill[data-state="disconnected"] .status-dot { background: #71717a; }
     .status-pill[data-state="waiting"] { border-color: rgba(168, 85, 247, 0.45); color: #e9d5ff; }
     .status-pill[data-state="waiting"] .status-dot { background: var(--neon-purple); animation: pulse-purple 1.6s infinite; }
@@ -210,22 +175,13 @@
     }
 
     .btn {
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      gap: 8px;
-      padding: 10px 16px;
-      border-radius: var(--radius-sm);
+      display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+      padding: 10px 16px; border-radius: var(--radius-sm);
       border: 1px solid rgba(255, 255, 255, 0.12);
       background: rgba(255, 255, 255, 0.05);
-      color: var(--text-primary);
-      font-family: inherit;
-      font-size: 0.875rem;
-      font-weight: 600;
-      cursor: pointer;
-      transition: var(--transition);
-      text-decoration: none;
-      white-space: nowrap;
+      color: var(--text-primary); font-family: inherit;
+      font-size: 0.875rem; font-weight: 600; cursor: pointer;
+      transition: var(--transition); text-decoration: none; white-space: nowrap;
     }
 
     .btn:hover:not(:disabled) {
@@ -269,194 +225,105 @@
     .btn-sm { padding: 7px 12px; font-size: 0.78rem; border-radius: 8px; }
 
     .security-banner {
-      display: none;
-      padding: 12px 18px;
-      border-radius: var(--radius-md);
+      display: none; padding: 12px 18px; border-radius: var(--radius-md);
       background: rgba(245, 158, 11, 0.14);
       border: 1px solid rgba(245, 158, 11, 0.45);
-      color: #fde68a;
-      font-size: 0.84rem;
-      align-items: center;
-      gap: 10px;
+      color: #fde68a; font-size: 0.84rem; align-items: center; gap: 10px;
     }
 
     .security-banner.visible { display: flex; }
 
-    .mode-selector {
-      display: grid;
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-      gap: 16px;
-    }
+    .mode-selector { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
 
     .mode-card {
-      position: relative;
-      overflow: hidden;
-      padding: 22px 20px;
-      border-radius: var(--radius-lg);
-      border: 1px solid var(--panel-border);
+      position: relative; overflow: hidden; padding: 22px 20px;
+      border-radius: var(--radius-lg); border: 1px solid var(--panel-border);
       background: linear-gradient(145deg, rgba(22, 13, 44, 0.82) 0%, rgba(10, 16, 40, 0.82) 100%);
-      cursor: pointer;
-      text-align: left;
-      color: var(--text-primary);
-      display: flex;
-      align-items: center;
-      gap: 16px;
-      transition: var(--transition);
-      font-family: inherit;
+      cursor: pointer; text-align: left; color: var(--text-primary);
+      display: flex; align-items: center; gap: 16px;
+      transition: var(--transition); font-family: inherit;
     }
 
-    .mode-card:hover {
-      border-color: var(--neon-purple);
-      transform: translateY(-2px);
-      box-shadow: var(--shadow-neon);
-    }
-
+    .mode-card:hover { border-color: var(--neon-purple); transform: translateY(-2px); box-shadow: var(--shadow-neon); }
     .mode-card.active {
       border-color: var(--neon-magenta);
       box-shadow: 0 0 34px rgba(192, 38, 211, 0.28), inset 0 0 0 1px rgba(217, 70, 239, 0.35);
     }
 
     .mode-icon {
-      width: 54px;
-      height: 54px;
-      border-radius: 16px;
-      display: grid;
-      place-items: center;
-      flex-shrink: 0;
+      width: 54px; height: 54px; border-radius: 16px;
+      display: grid; place-items: center; flex-shrink: 0;
     }
 
     .mode-icon.send {
       background: linear-gradient(135deg, rgba(168, 85, 247, 0.28), rgba(217, 70, 239, 0.22));
-      border: 1px solid rgba(192, 132, 252, 0.4);
-      color: #e879f9;
+      border: 1px solid rgba(192, 132, 252, 0.4); color: #e879f9;
     }
 
     .mode-icon.receive {
       background: linear-gradient(135deg, rgba(59, 130, 246, 0.28), rgba(99, 102, 241, 0.22));
-      border: 1px solid rgba(129, 140, 248, 0.4);
-      color: #60a5fa;
+      border: 1px solid rgba(129, 140, 248, 0.4); color: #60a5fa;
     }
 
     .mode-icon svg { width: 26px; height: 26px; }
     .mode-info h2 { font-size: 1.05rem; font-weight: 800; letter-spacing: 0.04em; }
     .mode-info p { font-size: 0.82rem; color: var(--text-secondary); margin-top: 3px; }
 
-    .workspace-grid {
-      display: grid;
-      grid-template-columns: 400px minmax(0, 1fr);
-      gap: 20px;
-      align-items: start;
-    }
+    .workspace-grid { display: grid; grid-template-columns: 400px minmax(0, 1fr); gap: 20px; align-items: start; }
 
-    .panel-section {
-      padding: 22px;
-      display: flex;
-      flex-direction: column;
-      gap: 16px;
-    }
-
-    .section-header {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 12px;
-      flex-wrap: wrap;
-    }
+    .panel-section { padding: 22px; display: flex; flex-direction: column; gap: 16px; }
+    .section-header { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
 
     .section-title {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      font-size: 0.94rem;
-      font-weight: 700;
-      letter-spacing: 0.03em;
-      text-transform: uppercase;
-      color: #e9d5ff;
+      display: flex; align-items: center; gap: 10px;
+      font-size: 0.94rem; font-weight: 700; letter-spacing: 0.03em;
+      text-transform: uppercase; color: #e9d5ff;
     }
 
     .section-title svg { width: 19px; height: 19px; color: var(--neon-purple); }
 
     .pair-tabs {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 6px;
-      padding: 5px;
-      background: rgba(5, 4, 12, 0.72);
-      border-radius: 12px;
+      display: grid; grid-template-columns: 1fr 1fr; gap: 6px; padding: 5px;
+      background: rgba(5, 4, 12, 0.72); border-radius: 12px;
       border: 1px solid rgba(255, 255, 255, 0.08);
     }
 
     .pair-tab {
-      padding: 9px 10px;
-      border-radius: 9px;
-      border: none;
-      background: transparent;
-      color: var(--text-secondary);
-      font-family: inherit;
-      font-size: 0.82rem;
-      font-weight: 600;
-      cursor: pointer;
-      transition: var(--transition);
+      padding: 9px 10px; border-radius: 9px; border: none; background: transparent;
+      color: var(--text-secondary); font-family: inherit; font-size: 0.82rem;
+      font-weight: 600; cursor: pointer; transition: var(--transition);
     }
 
     .pair-tab.active {
       background: linear-gradient(135deg, rgba(124, 58, 237, 0.55), rgba(192, 38, 211, 0.45));
-      color: #ffffff;
-      box-shadow: 0 2px 12px rgba(168, 85, 247, 0.3);
+      color: #ffffff; box-shadow: 0 2px 12px rgba(168, 85, 247, 0.3);
     }
 
     .qr-card {
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      gap: 14px;
-      padding: 18px;
-      border-radius: var(--radius-md);
-      background: rgba(8, 6, 18, 0.65);
-      border: 1px solid rgba(168, 85, 247, 0.2);
+      display: flex; flex-direction: column; align-items: center; gap: 14px;
+      padding: 18px; border-radius: var(--radius-md);
+      background: rgba(8, 6, 18, 0.65); border: 1px solid rgba(168, 85, 247, 0.2);
     }
 
     .qr-frame {
-      background: #ffffff;
-      padding: 14px;
-      border-radius: 16px;
+      background: #ffffff; padding: 14px; border-radius: 16px;
       box-shadow: 0 0 30px rgba(168, 85, 247, 0.25);
-      min-width: 212px;
-      min-height: 212px;
-      display: grid;
-      place-items: center;
+      min-width: 212px; min-height: 212px; display: grid; place-items: center;
     }
 
-    .qr-placeholder {
-      color: #52525b;
-      font-size: 0.82rem;
-      text-align: center;
-      max-width: 170px;
-      font-weight: 600;
-    }
-
+    .qr-placeholder { color: #52525b; font-size: 0.82rem; text-align: center; max-width: 170px; font-weight: 600; }
     .code-display { width: 100%; display: flex; flex-direction: column; align-items: center; gap: 8px; }
     .code-label { font-size: 0.74rem; text-transform: uppercase; letter-spacing: 0.14em; color: var(--text-secondary); font-weight: 700; }
 
     .pairing-code-box {
-      width: 100%;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 10px;
-      padding: 10px 14px;
-      border-radius: 12px;
-      background: rgba(18, 13, 36, 0.9);
-      border: 1px solid rgba(168, 85, 247, 0.4);
+      width: 100%; display: flex; align-items: center; justify-content: space-between;
+      gap: 10px; padding: 10px 14px; border-radius: 12px;
+      background: rgba(18, 13, 36, 0.9); border: 1px solid rgba(168, 85, 247, 0.4);
     }
 
     .pairing-code-value {
-      font-family: 'JetBrains Mono', monospace;
-      font-size: 1.32rem;
-      font-weight: 700;
-      letter-spacing: 0.14em;
-      color: #f0abfc;
-      text-shadow: 0 0 12px rgba(217, 70, 239, 0.45);
+      font-family: 'JetBrains Mono', monospace; font-size: 1.32rem; font-weight: 700;
+      letter-spacing: 0.14em; color: #f0abfc; text-shadow: 0 0 12px rgba(217, 70, 239, 0.45);
     }
 
     .join-card { display: flex; flex-direction: column; gap: 14px; }
@@ -465,16 +332,10 @@
     .code-input-row { display: flex; gap: 8px; }
 
     .text-input {
-      width: 100%;
-      padding: 11px 14px;
-      border-radius: 11px;
+      width: 100%; padding: 11px 14px; border-radius: 11px;
       border: 1px solid rgba(168, 85, 247, 0.32);
-      background: rgba(8, 6, 18, 0.85);
-      color: var(--text-primary);
-      font-family: inherit;
-      font-size: 0.95rem;
-      outline: none;
-      transition: var(--transition);
+      background: rgba(8, 6, 18, 0.85); color: var(--text-primary);
+      font-family: inherit; font-size: 0.95rem; outline: none; transition: var(--transition);
     }
 
     .text-input:focus { border-color: var(--neon-magenta); box-shadow: 0 0 0 3px rgba(192, 38, 211, 0.2); }
@@ -484,38 +345,23 @@
     .scanner-box.active { display: block; }
     #qr-reader { width: 100%; }
 
-    /* Živá diagnostika pripojenia */
     .diag-box {
-      padding: 12px 14px;
-      border-radius: 12px;
+      padding: 12px 14px; border-radius: 12px;
       background: rgba(5, 4, 14, 0.75);
       border: 1px solid rgba(168, 85, 247, 0.2);
-      display: flex;
-      flex-direction: column;
-      gap: 6px;
+      display: flex; flex-direction: column; gap: 6px;
     }
 
     .diag-header {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      font-size: 0.72rem;
-      text-transform: uppercase;
-      letter-spacing: 0.1em;
-      color: var(--text-secondary);
-      font-weight: 700;
+      display: flex; justify-content: space-between; align-items: center;
+      font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.08em;
+      color: var(--text-secondary); font-weight: 700;
     }
 
     .diag-log {
-      font-family: 'JetBrains Mono', monospace;
-      font-size: 0.72rem;
-      line-height: 1.45;
-      color: #cbd5e1;
-      max-height: 112px;
-      overflow-y: auto;
-      display: flex;
-      flex-direction: column;
-      gap: 3px;
+      font-family: 'JetBrains Mono', monospace; font-size: 0.71rem; line-height: 1.45;
+      color: #cbd5e1; max-height: 118px; overflow-y: auto;
+      display: flex; flex-direction: column; gap: 3px;
     }
 
     .diag-line.ok { color: #6ee7b7; }
@@ -523,10 +369,7 @@
     .diag-line.err { color: #fca5a5; }
 
     .connected-peer-card {
-      display: none;
-      flex-direction: column;
-      gap: 14px;
-      padding: 18px;
+      display: none; flex-direction: column; gap: 14px; padding: 18px;
       border-radius: var(--radius-md);
       background: linear-gradient(145deg, rgba(16, 185, 129, 0.12), rgba(16, 12, 36, 0.8));
       border: 1px solid rgba(16, 185, 129, 0.42);
@@ -536,64 +379,44 @@
     .peer-meta { display: flex; align-items: center; gap: 12px; }
     .peer-avatar {
       width: 44px; height: 44px; border-radius: 12px;
-      background: rgba(16, 185, 129, 0.2);
-      border: 1px solid rgba(16, 185, 129, 0.5);
+      background: rgba(16, 185, 129, 0.2); border: 1px solid rgba(16, 185, 129, 0.5);
       display: grid; place-items: center; color: #34d399; flex-shrink: 0;
     }
     .peer-details h3 { font-size: 0.96rem; font-weight: 700; }
     .peer-details p { font-size: 0.78rem; color: #a7f3d0; }
 
     .crypto-badge {
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      padding: 6px 11px;
-      border-radius: 8px;
-      background: rgba(124, 58, 237, 0.2);
-      border: 1px solid rgba(168, 85, 247, 0.35);
-      color: #e9d5ff;
-      font-size: 0.76rem;
-      font-weight: 600;
+      display: inline-flex; align-items: center; gap: 6px; padding: 6px 11px; border-radius: 8px;
+      background: rgba(124, 58, 237, 0.2); border: 1px solid rgba(168, 85, 247, 0.35);
+      color: #e9d5ff; font-size: 0.76rem; font-weight: 600;
     }
 
     .limits-bar {
-      display: flex;
-      flex-direction: column;
-      gap: 8px;
-      padding: 12px 14px;
-      border-radius: 12px;
-      background: rgba(9, 13, 30, 0.7);
+      display: flex; flex-direction: column; gap: 8px; padding: 12px 14px;
+      border-radius: 12px; background: rgba(9, 13, 30, 0.7);
       border: 1px solid rgba(99, 102, 241, 0.25);
     }
 
     .limits-row { display: flex; justify-content: space-between; font-size: 0.78rem; color: var(--text-secondary); }
     .limits-row strong { color: var(--text-primary); }
-
     .progress-track { width: 100%; height: 7px; border-radius: 999px; background: rgba(255, 255, 255, 0.08); overflow: hidden; }
     .progress-fill { height: 100%; width: 0%; border-radius: 999px; background: linear-gradient(90deg, #6366f1 0%, #a855f7 55%, #ec4899 100%); transition: width 0.2s ease; }
 
     .dropzone {
-      position: relative;
-      border: 2px dashed rgba(168, 85, 247, 0.4);
-      border-radius: var(--radius-md);
-      padding: 28px 20px;
-      text-align: center;
-      background: rgba(14, 10, 28, 0.55);
-      transition: var(--transition);
-      cursor: pointer;
+      position: relative; border: 2px dashed rgba(168, 85, 247, 0.4);
+      border-radius: var(--radius-md); padding: 28px 20px; text-align: center;
+      background: rgba(14, 10, 28, 0.55); transition: var(--transition); cursor: pointer;
     }
 
     .dropzone:hover, .dropzone.dragover {
-      border-color: var(--neon-magenta);
-      background: rgba(168, 85, 247, 0.12);
+      border-color: var(--neon-magenta); background: rgba(168, 85, 247, 0.12);
       box-shadow: inset 0 0 30px rgba(168, 85, 247, 0.15);
     }
 
     .dropzone.disabled { opacity: 0.55; cursor: not-allowed; }
     .dropzone-icon {
       width: 50px; height: 50px; margin: 0 auto 12px; border-radius: 14px;
-      background: rgba(168, 85, 247, 0.16);
-      border: 1px solid rgba(192, 132, 252, 0.35);
+      background: rgba(168, 85, 247, 0.16); border: 1px solid rgba(192, 132, 252, 0.35);
       display: grid; place-items: center; color: #e879f9;
     }
     .dropzone h3 { font-size: 1rem; font-weight: 700; }
@@ -606,17 +429,14 @@
 
     .empty-state {
       padding: 26px 16px; text-align: center; border-radius: var(--radius-md);
-      background: rgba(8, 6, 18, 0.45);
-      border: 1px dashed rgba(255, 255, 255, 0.1);
+      background: rgba(8, 6, 18, 0.45); border: 1px dashed rgba(255, 255, 255, 0.1);
       color: var(--text-muted); font-size: 0.86rem;
     }
 
     .transfer-item {
       padding: 14px 16px; border-radius: var(--radius-md);
-      background: rgba(10, 9, 22, 0.82);
-      border: 1px solid rgba(168, 85, 247, 0.22);
-      display: flex; flex-direction: column; gap: 10px;
-      animation: fadeSlideIn 0.22s ease;
+      background: rgba(10, 9, 22, 0.82); border: 1px solid rgba(168, 85, 247, 0.22);
+      display: flex; flex-direction: column; gap: 10px; animation: fadeSlideIn 0.22s ease;
     }
 
     @keyframes fadeSlideIn {
@@ -626,22 +446,19 @@
 
     .transfer-top { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
     .transfer-file-info { display: flex; align-items: center; gap: 11px; min-width: 0; }
-
     .dir-badge { padding: 4px 8px; border-radius: 7px; font-size: 0.68rem; font-weight: 800; letter-spacing: 0.06em; flex-shrink: 0; }
     .dir-badge.out { background: rgba(168, 85, 247, 0.22); color: #e879f9; border: 1px solid rgba(192, 132, 252, 0.4); }
     .dir-badge.in { background: rgba(59, 130, 246, 0.22); color: #93c5fd; border: 1px solid rgba(96, 165, 250, 0.4); }
 
     .file-name { font-size: 0.9rem; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
     .file-size { font-size: 0.76rem; color: var(--text-secondary); font-family: 'JetBrains Mono', monospace; }
-
     .transfer-stats { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 8px; font-size: 0.78rem; color: var(--text-secondary); font-family: 'JetBrains Mono', monospace; }
     .stat-highlight { color: #e9d5ff; font-weight: 700; }
 
     .history-item {
       display: flex; align-items: center; justify-content: space-between; gap: 12px;
       padding: 12px 14px; border-radius: 12px;
-      background: rgba(10, 9, 22, 0.66);
-      border: 1px solid rgba(255, 255, 255, 0.08);
+      background: rgba(10, 9, 22, 0.66); border: 1px solid rgba(255, 255, 255, 0.08);
     }
 
     .history-meta { display: flex; align-items: center; gap: 10px; min-width: 0; }
@@ -658,7 +475,7 @@
     .modal-backdrop.open { display: flex; }
 
     .modal-card {
-      width: 100%; max-width: 540px; padding: 24px;
+      width: 100%; max-width: 550px; padding: 24px;
       display: flex; flex-direction: column; gap: 16px;
       max-height: 90vh; overflow-y: auto;
     }
@@ -666,13 +483,12 @@
     .setting-row {
       display: flex; align-items: center; justify-content: space-between; gap: 16px;
       padding: 12px 14px; border-radius: 12px;
-      background: rgba(8, 6, 18, 0.65);
-      border: 1px solid rgba(255, 255, 255, 0.08);
+      background: rgba(8, 6, 18, 0.65); border: 1px solid rgba(255, 255, 255, 0.08);
     }
 
     .setting-info h4 { font-size: 0.88rem; font-weight: 700; }
     .setting-info p { font-size: 0.76rem; color: var(--text-secondary); margin-top: 2px; }
-    select.text-input { width: auto; min-width: 130px; padding: 8px 10px; font-size: 0.85rem; }
+    select.text-input { width: auto; min-width: 150px; padding: 8px 10px; font-size: 0.85rem; }
 
     .switch { position: relative; display: inline-block; width: 46px; height: 26px; flex-shrink: 0; }
     .switch input { opacity: 0; width: 0; height: 0; }
@@ -683,17 +499,14 @@
 
     .nat-notice {
       padding: 12px 14px; border-radius: 12px;
-      background: rgba(30, 58, 138, 0.25);
-      border: 1px solid rgba(96, 165, 250, 0.3);
+      background: rgba(30, 58, 138, 0.25); border: 1px solid rgba(96, 165, 250, 0.3);
       font-size: 0.78rem; color: #bfdbfe; line-height: 1.45;
     }
 
     .net-test-result {
       padding: 10px 12px; border-radius: 10px;
-      background: rgba(8, 6, 18, 0.8);
-      border: 1px solid rgba(168, 85, 247, 0.3);
-      font-family: 'JetBrains Mono', monospace;
-      font-size: 0.74rem; color: #e2e8f0; display: none;
+      background: rgba(8, 6, 18, 0.8); border: 1px solid rgba(168, 85, 247, 0.3);
+      font-family: 'JetBrains Mono', monospace; font-size: 0.74rem; color: #e2e8f0; display: none;
     }
     .net-test-result.visible { display: block; }
 
@@ -708,8 +521,7 @@
       background: var(--panel-bg-strong); backdrop-filter: blur(16px);
       border: 1px solid rgba(168, 85, 247, 0.45);
       color: var(--text-primary); font-size: 0.84rem; font-weight: 500;
-      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.6);
-      animation: fadeSlideIn 0.22s ease;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.6); animation: fadeSlideIn 0.22s ease;
     }
     .toast.success { border-color: rgba(16, 185, 129, 0.65); }
     .toast.error { border-color: rgba(239, 68, 68, 0.7); }
@@ -898,7 +710,6 @@
           </div>
         </div>
 
-        <!-- Živá diagnostika spojenia -->
         <div class="diag-box">
           <div class="diag-header">
             <span>Diagnostika spojenia</span>
@@ -1009,6 +820,18 @@
 
       <div class="setting-row">
         <div class="setting-info">
+          <h4>Signalizačný server</h4>
+          <p>Automaticky kombinuje PeerJS (0.peerjs.com) a záložné WSS brokery (EMQX / HiveMQ).</p>
+        </div>
+        <select id="setting-signaling-mode" class="text-input">
+          <option value="auto" selected>Auto (PeerJS + WSS)</option>
+          <option value="wss">Priamy WSS Broker</option>
+          <option value="peerjs">Iba PeerJS</option>
+        </select>
+      </div>
+
+      <div class="setting-row">
+        <div class="setting-info">
           <h4>Šifrovanie Web Crypto (AES-256-GCM)</h4>
           <p>Dodatočné koncové šifrovanie dátových blokov nad rámec WebRTC DTLS.</p>
         </div>
@@ -1032,11 +855,11 @@
       <div class="setting-row">
         <div class="setting-info">
           <h4>Veľkosť dátového bloku (Chunk)</h4>
-          <p>64 KB je optimálne pre mobilné telefóny s kontrolou spätného tlaku.</p>
+          <p>60 KB / 64 KB je optimálne pre mobilné telefóny s kontrolou spätného tlaku.</p>
         </div>
         <select id="setting-chunk-size" class="text-input">
           <option value="16384">16 KB</option>
-          <option value="65536" selected>64 KB</option>
+          <option value="61440" selected>60 KB (Odporúčané)</option>
           <option value="131072">128 KB</option>
         </select>
       </div>
@@ -1064,7 +887,7 @@
 
       <div class="nat-notice">
         <strong>Prečo sa niekedy nedá pripojiť (STUN vs TURN):</strong><br>
-        Priame WebRTC spojenie cez verejné STUN servery funguje vtedy, ak sú obe zariadenia na <strong>rovnakej Wi-Fi sieti</strong> (alebo mobilnom hotspote) alebo na otvorených sieťach. Ak je mobil na <strong>4G/5G mobilných dátach</strong> a počítač na domácej/firemnej Wi-Fi, operátori používajú tzv. symetrický CGNAT, ktorý priame spojenie bez <strong>TURN relay servera</strong> zablokuje. Vtedy prepnite mobil na rovnakú Wi-Fi ako PC, zapnite hotspot, alebo zadajte vlastný TURN server vyššie.
+        Priame WebRTC spojenie cez verejné STUN servery funguje vtedy, ak sú obe zariadenia na <strong>rovnakej Wi-Fi sieti</strong> (alebo mobilnom hotspote) alebo na otvorených sieťach. Ak je mobil na <strong>4G/5G mobilných dátach</strong> a počítač na domácej/firemnej Wi-Fi, operátori používajú tzv. symetrický CGNAT, ktorý priame spojenie bez <strong>TURN relay servera</strong> zablokuje.
       </div>
 
       <button id="btn-save-settings" class="btn btn-primary" type="button">Uložiť nastavenia</button>
@@ -1088,6 +911,11 @@
       const CODE_ALPHABET = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
       const PEERJS_HOST = '0.peerjs.com';
       const PEERJS_PORT = 443;
+      const WSS_BROKERS = [
+        'wss://broker.emqx.io:8084/mqtt',
+        'wss://broker.hivemq.com:8884/mqtt',
+        'wss://test.mosquitto.org:8081/mqtt'
+      ];
 
       const MSG_FLAG_ENC = 0x01;
       const MSG_FLAG_PLAIN = 0x02;
@@ -1103,10 +931,17 @@
         mode: 'send',
         pairTab: 'host',
         peer: null,
+        peerReady: false,
+        peerRetryCount: 0,
+        wssClient: null,
+        wssActivePeerConn: null,
+        wssJoinTimer: null,
+        wssPendingIce: new Map(),
         conn: null,
         isHost: true,
         intentionalDisconnect: false,
         roomCode: '',
+        roomPeerId: '',
         authKeyBytes: null,
         authKeyCrypto: null,
         aesKey: null,
@@ -1129,9 +964,10 @@
         iceCandidatesFound: new Set(),
         settings: {
           deviceName: detectDefaultDeviceName(),
+          signalingMode: 'auto',
           e2ee: true,
           autoDownload: true,
-          chunkSize: 65536,
+          chunkSize: 61440,
           turnUrl: '',
           turnUser: '',
           turnPass: ''
@@ -1186,6 +1022,7 @@
         btnTestNetwork: document.getElementById('btn-test-network'),
         netTestResult: document.getElementById('net-test-result'),
         settingDeviceName: document.getElementById('setting-device-name'),
+        settingSignalingMode: document.getElementById('setting-signaling-mode'),
         settingE2ee: document.getElementById('setting-e2ee'),
         settingAutoDownload: document.getElementById('setting-autodownload'),
         settingChunkSize: document.getElementById('setting-chunk-size'),
@@ -1205,7 +1042,7 @@
         const time = new Date().toLocaleTimeString('sk-SK', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
         line.textContent = `[${time}] ${message}`;
         dom.diagLog.appendChild(line);
-        while (dom.diagLog.children.length > 25) {
+        while (dom.diagLog.children.length > 30) {
           dom.diagLog.removeChild(dom.diagLog.firstChild);
         }
         dom.diagLog.scrollTop = dom.diagLog.scrollHeight;
@@ -1306,7 +1143,7 @@
       }
 
       /* ==========================================================================
-       * KRYPTOGRAFIA: NATÍVNE WEB CRYPTO API + ČISTÝ JS SHA-256/HMAC FALLBACK
+       * KRYPTOGRAFIA: WEB CRYPTO API + ČISTÝ JS SHA-256/HMAC FALLBACK
        * ========================================================================== */
       const SHA256_K = new Uint32Array([
         0x428a2f98, 0x71374491, 0xb5c0fbcf, 0xe9b5dba5, 0x3956c25b, 0x59f111f1, 0x923f82a4, 0xab1c5ed5,
@@ -1466,7 +1303,6 @@
       }
 
       async function unpackFrame(rawData) {
-        // 1. Autentifikačný alebo riadiaci objekt odoslaný priamo
         if (rawData && typeof rawData === 'object' && !(rawData instanceof ArrayBuffer) && !ArrayBuffer.isView(rawData) && !(rawData instanceof Blob)) {
           if (rawData.__gtAuth) return { isAuth: true, payload: rawData };
           if (rawData.__gtCtrl) return { isAuth: false, payloadType: PAYLOAD_CONTROL, parsedCtrl: rawData };
@@ -1561,15 +1397,14 @@
       }
 
       /* ==========================================================================
-       * PEERJS & WEBRTC KONFIGURÁCIA + DIAGNOSTIKA ICE
+       * ICE / STUN / TURN KONFIGURÁCIA
        * ========================================================================== */
       function buildIceServers() {
         const servers = [
           { urls: 'stun:stun.l.google.com:19302' },
           { urls: 'stun:stun1.l.google.com:19302' },
           { urls: 'stun:stun2.l.google.com:19302' },
-          { urls: 'stun:stun.cloudflare.com:3478' },
-          { urls: 'stun:stun.getbaton.io:3478' }
+          { urls: 'stun:stun.cloudflare.com:3478' }
         ];
         if (state.settings.turnUrl.trim()) {
           const turnEntry = { urls: state.settings.turnUrl.trim() };
@@ -1578,22 +1413,6 @@
           servers.push(turnEntry);
         }
         return servers;
-      }
-
-      function createPeerInstance(peerId = undefined) {
-        return new Peer(peerId, {
-          host: PEERJS_HOST,
-          port: PEERJS_PORT,
-          path: '/',
-          secure: true,
-          key: 'peerjs',
-          pingInterval: 5000,
-          debug: 2,
-          config: {
-            iceServers: buildIceServers(),
-            iceCandidatePoolSize: 4
-          }
-        });
       }
 
       function monitorPeerConnectionIce(pc) {
@@ -1632,6 +1451,340 @@
         });
       }
 
+      /* ==========================================================================
+       * ZÁLOŽNÝ SIGNALIZAČNÝ ADAPTÉR CEZ WSS BROKER + NATÍVNY WEBRTC DATACHANNEL
+       * ========================================================================== */
+      class WssDataConnection {
+        constructor(pc, dc) {
+          this.peerConnection = pc;
+          this.dataChannel = dc;
+          this.open = dc ? dc.readyState === 'open' : false;
+          this._listeners = new Map();
+          this._bound = false;
+          if (dc) this.attachDataChannel(dc);
+        }
+
+        on(event, cb) {
+          if (!this._listeners.has(event)) this._listeners.set(event, []);
+          this._listeners.get(event).push(cb);
+        }
+
+        _emit(event, arg) {
+          const list = this._listeners.get(event);
+          if (!list) return;
+          for (const cb of list) cb(arg);
+        }
+
+        attachDataChannel(dc) {
+          if (this._bound) return;
+          this._bound = true;
+          this.dataChannel = dc;
+          try { dc.binaryType = 'arraybuffer'; } catch {}
+
+          const markOpen = () => {
+            if (this.open) return;
+            this.open = true;
+            this._emit('open');
+          };
+
+          if (dc.readyState === 'open') {
+            setTimeout(markOpen, 0);
+          }
+
+          dc.onopen = markOpen;
+          dc.onmessage = (ev) => this._emit('data', ev.data);
+          dc.onclose = () => {
+            this.open = false;
+            this._emit('close');
+          };
+          dc.onerror = (err) => this._emit('error', err);
+        }
+
+        send(data) {
+          if (!this.dataChannel || this.dataChannel.readyState !== 'open') return;
+          if (data instanceof ArrayBuffer || ArrayBuffer.isView(data) || typeof data === 'string') {
+            this.dataChannel.send(data);
+          } else {
+            this.dataChannel.send(JSON.stringify(data));
+          }
+        }
+
+        close() {
+          this.open = false;
+          try { if (this.dataChannel) this.dataChannel.close(); } catch {}
+          try { if (this.peerConnection) this.peerConnection.close(); } catch {}
+        }
+      }
+
+      function stopWssSignaling() {
+        clearInterval(state.wssJoinTimer);
+        state.wssJoinTimer = null;
+        state.wssPendingIce.clear();
+        if (state.wssClient) {
+          try { state.wssClient.end(true); } catch {}
+          state.wssClient = null;
+        }
+      }
+
+      function connectMqttBrokerWithFailover(brokerIndex = 0) {
+        return new Promise((resolve, reject) => {
+          if (typeof mqtt === 'undefined') {
+            reject(new Error('Knižnica MQTT.js sa nenačítala.'));
+            return;
+          }
+          if (brokerIndex >= WSS_BROKERS.length) {
+            reject(new Error('Žiadny verejný WSS broker nie je momentálne dostupný.'));
+            return;
+          }
+
+          const url = WSS_BROKERS[brokerIndex];
+          const client = mqtt.connect(url, {
+            clientId: `gt_${randomHex(6)}`,
+            clean: true,
+            connectTimeout: 5000,
+            reconnectPeriod: 0
+          });
+
+          let settled = false;
+          const timer = setTimeout(() => {
+            if (settled) return;
+            settled = true;
+            try { client.end(true); } catch {}
+            connectMqttBrokerWithFailover(brokerIndex + 1).then(resolve, reject);
+          }, 5200);
+
+          client.on('connect', () => {
+            if (settled) {
+              try { client.end(true); } catch {}
+              return;
+            }
+            settled = true;
+            clearTimeout(timer);
+            resolve({ client, url });
+          });
+
+          client.on('error', () => {
+            if (settled) return;
+            settled = true;
+            clearTimeout(timer);
+            try { client.end(true); } catch {}
+            connectMqttBrokerWithFailover(brokerIndex + 1).then(resolve, reject);
+          });
+        });
+      }
+
+      async function startWssHostListener(peerId, roomCodeSnapshot) {
+        stopWssSignaling();
+        try {
+          const { client, url } = await connectMqttBrokerWithFailover(0);
+          if (state.roomPeerId !== peerId || !state.isHost || state.authenticated) {
+            try { client.end(true); } catch {}
+            return false;
+          }
+
+          state.wssClient = client;
+          const hostTopic = `gt-sig/v1/${peerId}/to-host`;
+          client.subscribe(hostTopic, { qos: 0 });
+          addDiagLog(`WSS záloha aktívna (${new URL(url).hostname}).`, 'ok');
+
+          if (!state.peerReady && !state.authenticated) {
+            setConnectionStatus('waiting', 'ČAKÁM NA ZARIADENIE');
+            renderQrCode(roomCodeSnapshot);
+          }
+
+          client.on('message', async (_topic, payloadBuf) => {
+            if (!state.isHost || state.roomPeerId !== peerId) return;
+            let msg;
+            try {
+              msg = JSON.parse(new TextDecoder().decode(payloadBuf));
+            } catch {
+              return;
+            }
+
+            const clientId = msg.clientId;
+            if (!clientId) return;
+            const replyTopic = `gt-sig/v1/${peerId}/to-client/${clientId}`;
+
+            if (msg.type === 'JOIN') {
+              if (state.authenticated || (state.conn && state.conn.open)) {
+                client.publish(replyTopic, JSON.stringify({ type: 'ROOM_FULL' }));
+                return;
+              }
+              if (state.wssActivePeerConn) {
+                try { state.wssActivePeerConn.close(); } catch {}
+                state.wssActivePeerConn = null;
+              }
+
+              addDiagLog('Prichádzajúca požiadavka cez WSS signalizáciu...', 'ok');
+              setConnectionStatus('connecting', 'NASTAVUJEM WEBRTC...');
+
+              const pc = new RTCPeerConnection({ iceServers: buildIceServers() });
+              state.wssActivePeerConn = pc;
+              state.wssPendingIce.set(clientId, []);
+
+              const dc = pc.createDataChannel('groove-data', { ordered: true });
+              const wrapper = new WssDataConnection(pc, dc);
+
+              pc.onicecandidate = (ev) => {
+                if (ev.candidate && state.wssClient === client) {
+                  client.publish(replyTopic, JSON.stringify({ type: 'ICE', candidate: ev.candidate }));
+                }
+              };
+
+              state.conn = wrapper;
+              state.authenticated = false;
+              state.authNonce = randomHex(16);
+              attachConnectionEvents(wrapper, true);
+
+              const offer = await pc.createOffer();
+              await pc.setLocalDescription(offer);
+              client.publish(replyTopic, JSON.stringify({ type: 'OFFER', sdp: pc.localDescription }));
+            } else if (msg.type === 'ANSWER' && state.wssActivePeerConn) {
+              const pc = state.wssActivePeerConn;
+              if (pc.signalingState === 'have-local-offer') {
+                await pc.setRemoteDescription(new RTCSessionDescription(msg.sdp));
+                const pending = state.wssPendingIce.get(clientId) || [];
+                for (const c of pending) {
+                  try { await pc.addIceCandidate(new RTCIceCandidate(c)); } catch {}
+                }
+                state.wssPendingIce.delete(clientId);
+              }
+            } else if (msg.type === 'ICE' && msg.candidate && state.wssActivePeerConn) {
+              const pc = state.wssActivePeerConn;
+              if (pc.remoteDescription) {
+                try { await pc.addIceCandidate(new RTCIceCandidate(msg.candidate)); } catch {}
+              } else {
+                const list = state.wssPendingIce.get(clientId) || [];
+                list.push(msg.candidate);
+                state.wssPendingIce.set(clientId, list);
+              }
+            }
+          });
+
+          return true;
+        } catch (err) {
+          addDiagLog(`WSS záloha nedostupná: ${err.message}`, 'warn');
+          return false;
+        }
+      }
+
+      async function connectViaWssClient(peerId) {
+        if (state.authenticated || state.roomPeerId !== peerId || state.isHost) return;
+        stopWssSignaling();
+        addDiagLog('Pripájam sa cez záložnú WSS signalizáciu...');
+
+        try {
+          const { client, url } = await connectMqttBrokerWithFailover(0);
+          if (state.authenticated || state.roomPeerId !== peerId || state.isHost) {
+            try { client.end(true); } catch {}
+            return;
+          }
+
+          state.wssClient = client;
+          const clientId = randomHex(8);
+          const hostTopic = `gt-sig/v1/${peerId}/to-host`;
+          const myTopic = `gt-sig/v1/${peerId}/to-client/${clientId}`;
+          let pc = null;
+          let offerHandled = false;
+          const pendingIce = [];
+
+          client.subscribe(myTopic, { qos: 0 }, () => {
+            addDiagLog(`WSS kanál pripravený (${new URL(url).hostname}), hľadám zariadenie...`);
+            const sendJoin = () => {
+              if (offerHandled || state.authenticated || state.wssClient !== client) {
+                clearInterval(state.wssJoinTimer);
+                return;
+              }
+              client.publish(hostTopic, JSON.stringify({ type: 'JOIN', clientId }));
+            };
+            sendJoin();
+            let joinAttempts = 0;
+            state.wssJoinTimer = setInterval(() => {
+              joinAttempts++;
+              if (joinAttempts >= 7 || offerHandled || state.authenticated) {
+                clearInterval(state.wssJoinTimer);
+                return;
+              }
+              sendJoin();
+            }, 1800);
+          });
+
+          client.on('message', async (_topic, payloadBuf) => {
+            if (state.authenticated || state.roomPeerId !== peerId) return;
+            let msg;
+            try {
+              msg = JSON.parse(new TextDecoder().decode(payloadBuf));
+            } catch {
+              return;
+            }
+
+            if (msg.type === 'ROOM_FULL') {
+              clearInterval(state.wssJoinTimer);
+              showToast('Miestnosť je už obsadená (max. 2 zariadenia).', 'error');
+              setConnectionStatus('error', 'MIESTNOSŤ OBSADENÁ');
+              cleanupConnectionOnly();
+              return;
+            }
+
+            if (msg.type === 'OFFER' && !offerHandled) {
+              offerHandled = true;
+              clearInterval(state.wssJoinTimer);
+              addDiagLog('Zariadenie nájdené! Nadväzujem WebRTC...', 'ok');
+
+              pc = new RTCPeerConnection({ iceServers: buildIceServers() });
+              const wrapper = new WssDataConnection(pc, null);
+              state.conn = wrapper;
+
+              pc.ondatachannel = (ev) => {
+                wrapper.attachDataChannel(ev.channel);
+              };
+
+              pc.onicecandidate = (ev) => {
+                if (ev.candidate && state.wssClient === client) {
+                  client.publish(hostTopic, JSON.stringify({ type: 'ICE', clientId, candidate: ev.candidate }));
+                }
+              };
+
+              attachConnectionEvents(wrapper, false);
+              await pc.setRemoteDescription(new RTCSessionDescription(msg.sdp));
+              for (const c of pendingIce) {
+                try { await pc.addIceCandidate(new RTCIceCandidate(c)); } catch {}
+              }
+              pendingIce.length = 0;
+
+              const answer = await pc.createAnswer();
+              await pc.setLocalDescription(answer);
+              client.publish(hostTopic, JSON.stringify({ type: 'ANSWER', clientId, sdp: pc.localDescription }));
+            } else if (msg.type === 'ICE' && msg.candidate) {
+              if (pc && pc.remoteDescription) {
+                try { await pc.addIceCandidate(new RTCIceCandidate(msg.candidate)); } catch {}
+              } else {
+                pendingIce.push(msg.candidate);
+              }
+            }
+          });
+        } catch (err) {
+          addDiagLog(`WSS pripojenie zlyhalo: ${err.message}`, 'err');
+        }
+      }
+
+      /* ==========================================================================
+       * PEERJS + AUTOMATICKÉ PREPÍNANIE SIGNALIZÁCIE
+       * ========================================================================== */
+      function createPeerInstance(peerId = undefined) {
+        return new Peer(peerId, {
+          host: PEERJS_HOST,
+          port: PEERJS_PORT,
+          path: '/',
+          secure: true,
+          debug: 1,
+          config: {
+            iceServers: buildIceServers(),
+            iceCandidatePoolSize: 4
+          }
+        });
+      }
+
       async function startHostRoom() {
         await stopQrScanner();
         cleanupConnectionOnly();
@@ -1639,56 +1792,96 @@
 
         state.isHost = true;
         state.intentionalDisconnect = false;
+        state.peerReady = false;
+        state.peerRetryCount = 0;
+
         setConnectionStatus('waiting', 'PRIPÁJAM SIGNALIZÁCIU...');
-        renderQrPlaceholder('Pripájam sa k signalizačnému serveru...');
-        addDiagLog('Pripájam sa k 0.peerjs.com...');
+        renderQrPlaceholder('Pripájam signalizačný server...');
 
         try {
           const rawCode = generateRandomCode();
           const material = await deriveRoomMaterial(rawCode);
           state.roomCode = material.code;
+          state.roomPeerId = material.peerId;
           state.authKeyBytes = material.authKeyBytes;
           state.authKeyCrypto = material.authKeyCrypto;
           state.aesKey = material.aesKey;
 
           dom.myPairingCode.textContent = formatCodeDisplay(material.code);
 
+          const sigMode = state.settings.signalingMode;
+
+          // V režime 'auto' alebo 'wss' spustíme hneď aj WSS poslucháča
+          if (sigMode === 'auto' || sigMode === 'wss') {
+            startWssHostListener(material.peerId, material.code);
+          }
+
+          if (sigMode === 'wss') {
+            addDiagLog('Režim: Priamy WSS Broker.');
+            return;
+          }
+
+          addDiagLog('Pripájam PeerJS (0.peerjs.com)...');
           const peer = createPeerInstance(material.peerId);
           state.peer = peer;
 
           peer.on('open', () => {
             if (state.peer !== peer) return;
+            state.peerReady = true;
+            state.peerRetryCount = 0;
             setConnectionStatus('waiting', 'ČAKÁM NA ZARIADENIE');
-            addDiagLog(`Miestnosť ${formatCodeDisplay(material.code)} je online.`, 'ok');
+            addDiagLog(`PeerJS miestnosť ${formatCodeDisplay(material.code)} online.`, 'ok');
             renderQrCode(material.code);
-          });
-
-          peer.on('disconnected', () => {
-            if (state.peer !== peer || state.intentionalDisconnect) return;
-            if (!state.authenticated && !peer.destroyed) {
-              addDiagLog('Signalizácia sa odpojila, obnovujem spojenie...', 'warn');
-              setTimeout(() => {
-                if (state.peer === peer && peer.disconnected && !peer.destroyed) {
-                  try { peer.reconnect(); } catch {}
-                }
-              }, 800);
-            }
           });
 
           peer.on('connection', (incomingConn) => {
             handleHostIncomingConnection(incomingConn);
           });
 
+          peer.on('disconnected', () => {
+            if (state.peer !== peer || state.intentionalDisconnect || state.authenticated) return;
+            if (state.peerRetryCount < 2 && !peer.destroyed) {
+              state.peerRetryCount++;
+              addDiagLog('PeerJS sa odpojil, skúšam obnoviť...', 'warn');
+              setTimeout(() => {
+                if (state.peer === peer && peer.disconnected && !peer.destroyed && !state.authenticated) {
+                  try { peer.reconnect(); } catch {}
+                }
+              }, 1600);
+            }
+          });
+
           peer.on('error', (err) => {
             if (state.peer !== peer) return;
+            const errMsg = String(err?.message || err?.type || '');
+
+            // Ak už sme P2P pripojení, výpadok signalizačného servera neovplyvní prenos
+            if (state.authenticated) {
+              addDiagLog('PeerJS signalizácia odpojená (P2P prenos pokračuje).');
+              return;
+            }
+
             if (err && err.type === 'unavailable-id') {
               startHostRoom();
               return;
             }
+
+            state.peerReady = false;
+            const isServerDrop = /lost connection|network|server-error|socket/i.test(errMsg) || err?.type === 'network' || err?.type === 'server-error' || err?.type === 'socket-error';
+
+            if (sigMode === 'auto' && isServerDrop) {
+              addDiagLog(`PeerJS nedostupný (${errMsg}) – aktívna záložná WSS signalizácia.`, 'warn');
+              if (state.wssClient && state.wssClient.connected) {
+                setConnectionStatus('waiting', 'ČAKÁM NA ZARIADENIE');
+                renderQrCode(material.code);
+              }
+              return;
+            }
+
             console.error('PeerJS host error:', err);
             setConnectionStatus('error', 'CHYBA SIGNALIZÁCIE');
-            addDiagLog(`Chyba signalizácie: ${err.type || err.message}`, 'err');
-            showToast(`Chyba signalizácie: ${err.message || err.type}`, 'error');
+            addDiagLog(`Chyba signalizácie: ${errMsg}`, 'err');
+            showToast(`Chyba signalizácie: ${errMsg}`, 'error');
           });
         } catch (err) {
           console.error(err);
@@ -1725,7 +1918,6 @@
           return;
         }
 
-        // Ukončíme prípadné predošlé nedokončené spojenie
         if (state.conn && state.conn !== incomingConn) {
           try { state.conn.close(); } catch {}
         }
@@ -1758,33 +1950,49 @@
         try {
           const material = await deriveRoomMaterial(cleanCode);
           state.roomCode = material.code;
+          state.roomPeerId = material.peerId;
           state.authKeyBytes = material.authKeyBytes;
           state.authKeyCrypto = material.authKeyCrypto;
           state.aesKey = material.aesKey;
 
-          const peer = createPeerInstance();
-          state.peer = peer;
-
           clearTimeout(state.connectionWatchdog);
           state.connectionWatchdog = setTimeout(() => {
-            if (!state.authenticated && state.peer === peer) {
+            if (!state.authenticated && state.roomPeerId === material.peerId) {
               const found = Array.from(state.iceCandidatesFound);
               const hasRelay = found.includes('relay');
               setConnectionStatus('error', 'ČASOVÝ LIMIT SPOJENIA');
               if (!hasRelay) {
                 addDiagLog('Vypršal čas na P2P spojenie (bez TURN relay). Skúste rovnakú Wi-Fi alebo hotspot.', 'err');
-                showToast('Spojenie sa nepodarilo nadviazať. Ak je mobil na 4G/5G a PC na Wi-Fi, zapnite rovnakú Wi-Fi alebo TURN server v Nastaveniach.', 'error');
+                showToast('Spojenie sa nepodarilo nadviazať. Skontrolujte, či sú obe zariadenia na rovnakej Wi-Fi alebo zadajte TURN server v Nastaveniach.', 'error');
               } else {
                 addDiagLog('Vypršal časový limit spojenia.', 'err');
                 showToast('Časový limit spojenia vypršal. Obnovte kód a skúste znova.', 'error');
               }
               cleanupConnectionOnly();
             }
-          }, 25000);
+          }, 26000);
+
+          const sigMode = state.settings.signalingMode;
+          if (sigMode === 'wss' || typeof Peer === 'undefined') {
+            await connectViaWssClient(material.peerId);
+            return;
+          }
+
+          addDiagLog('Skúšam PeerJS (0.peerjs.com)...');
+          const peer = createPeerInstance();
+          state.peer = peer;
+          let fallbackTriggered = false;
+
+          const triggerWssFallback = (reason) => {
+            if (fallbackTriggered || state.authenticated || state.roomPeerId !== material.peerId || sigMode !== 'auto') return;
+            fallbackTriggered = true;
+            addDiagLog(`${reason} – prepínam na záložný WSS kanál...`, 'warn');
+            connectViaWssClient(material.peerId);
+          };
 
           peer.on('open', () => {
-            if (state.peer !== peer) return;
-            addDiagLog('Signalizácia OK. Hľadám hostiteľa...', 'ok');
+            if (state.peer !== peer || state.authenticated) return;
+            addDiagLog('PeerJS OK. Hľadám druhé zariadenie...', 'ok');
 
             const conn = peer.connect(material.peerId, {
               reliable: true,
@@ -1792,20 +2000,34 @@
             });
             state.conn = conn;
             attachConnectionEvents(conn, false);
+
+            // Ak sa PeerJS DataChannel neotvorí do 4s, skúsime paralelne WSS zálohu
+            setTimeout(() => {
+              if (!state.authenticated && !fallbackTriggered && (!conn.open)) {
+                triggerWssFallback('PeerJS neodpovedá v limite');
+              }
+            }, 4000);
           });
 
           peer.on('error', (err) => {
             if (state.peer !== peer) return;
+            if (state.authenticated) return;
+
+            const errMsg = String(err?.message || err?.type || '');
+            if (sigMode === 'auto') {
+              triggerWssFallback(`PeerJS (${err?.type || errMsg})`);
+              return;
+            }
+
             clearTimeout(state.connectionWatchdog);
-            console.error('PeerJS client error:', err);
             if (err && err.type === 'peer-unavailable') {
               setConnectionStatus('error', 'ZARIADENIE NENÁJDENÉ');
-              addDiagLog('Hostiteľ s týmto kódom nie je online (peer-unavailable).', 'err');
-              showToast('Zariadenie s týmto kódom nie je online. Kliknite na "Nový kód" na druhom zariadení.', 'error');
+              addDiagLog('Hostiteľ s týmto kódom nie je online.', 'err');
+              showToast('Zariadenie s týmto kódom nie je online.', 'error');
             } else {
               setConnectionStatus('error', 'CHYBA PRIPOJENIA');
-              addDiagLog(`Chyba PeerJS: ${err.type || err.message}`, 'err');
-              showToast(`Chyba pripojenia: ${err.message || err.type}`, 'error');
+              addDiagLog(`Chyba PeerJS: ${errMsg}`, 'err');
+              showToast(`Chyba pripojenia: ${errMsg}`, 'error');
             }
           });
         } catch (err) {
@@ -1820,7 +2042,6 @@
         if (conn.peerConnection) {
           monitorPeerConnectionIce(conn.peerConnection);
         } else {
-          // PeerJS vytvára peerConnection mierne asynchrónne pri connect()
           const checkPc = setInterval(() => {
             if (state.conn !== conn) { clearInterval(checkPc); return; }
             if (conn.peerConnection) {
@@ -1847,7 +2068,6 @@
 
           if (asHost) {
             sendChallengeFromHost();
-            // Záložné zopakovanie výzvy pre prípad časového posunu otvorenia na druhej strane
             clearInterval(state.authRetryTimer);
             let retries = 0;
             state.authRetryTimer = setInterval(() => {
@@ -1902,7 +2122,7 @@
           if (state.conn === conn) {
             clearInterval(state.authRetryTimer);
             console.error('DataConnection error:', err);
-            addDiagLog(`Chyba DataChannel: ${err.message || err}`, 'err');
+            addDiagLog(`Chyba DataChannel: ${err?.message || err}`, 'err');
             handleUnexpectedDisconnect('Došlo k sieťovej chybe prenosového kanála.');
           }
         });
@@ -2002,6 +2222,9 @@
       }
 
       function onConnectionAuthenticated() {
+        // Po nadviazaní P2P spojenia ukončíme dočasnú WSS signalizáciu
+        stopWssSignaling();
+
         setConnectionStatus('connected', 'PRIPOJENÉ');
         addDiagLog(`Spojenie úspešné s "${state.remoteDeviceName}"!`, 'ok');
 
@@ -2172,7 +2395,6 @@
 
           const offer = await pc.createOffer();
           await pc.setLocalDescription(offer);
-
           await new Promise(resolve => setTimeout(resolve, 2600));
 
           const hasHost = found.has('host');
@@ -2195,6 +2417,15 @@
       /* ==========================================================================
        * PRENOS SÚBOROV (ODOSIELANIE PO BLOKOCH SO SPÄTNÝM TLAKOM)
        * ========================================================================== */
+      function getSafeChunkSize() {
+        const configured = Number(state.settings.chunkSize) || 61440;
+        const maxSctp = state.conn?.peerConnection?.sctp?.maxMessageSize;
+        if (Number.isFinite(maxSctp) && maxSctp > 2048) {
+          return Math.min(configured, maxSctp - 512);
+        }
+        return configured;
+      }
+
       function queueFilesForSending(fileList) {
         if (!state.authenticated || !state.conn || !state.conn.open) {
           showToast('Najprv pripojte druhé zariadenie.', 'warn');
@@ -2280,7 +2511,7 @@
         transfer.lastSampleBytes = 0;
         renderActiveTransfers();
 
-        const chunkSize = Number(state.settings.chunkSize) || 65536;
+        const chunkSize = getSafeChunkSize();
         const totalChunks = Math.ceil(transfer.size / chunkSize);
 
         const ackPromise = new Promise((resolve, reject) => {
@@ -2341,7 +2572,6 @@
             if (transfer.cancelled) throw new Error('CANCELLED_BY_USER');
             if (!state.conn || !state.conn.open) throw new Error('CONNECTION_LOST');
 
-            // Posiela sa vždy ArrayBuffer (kompatibilné aj s iOS Safari)
             state.conn.send(frame);
 
             offset = end;
@@ -2866,14 +3096,21 @@
       function cleanupConnectionOnly() {
         clearTimeout(state.connectionWatchdog);
         clearInterval(state.authRetryTimer);
+        stopWssSignaling();
+
         state.authenticated = false;
         state.authNonce = '';
         state.failedAuthCount = 0;
         state.remoteDeviceName = '';
+        state.peerReady = false;
 
         if (state.conn) {
           try { state.conn.close(); } catch {}
           state.conn = null;
+        }
+        if (state.wssActivePeerConn) {
+          try { state.wssActivePeerConn.close(); } catch {}
+          state.wssActivePeerConn = null;
         }
         if (state.peer) {
           try { state.peer.destroy(); } catch {}
@@ -2881,6 +3118,7 @@
         }
 
         state.roomCode = '';
+        state.roomPeerId = '';
         state.authKeyBytes = null;
         state.authKeyCrypto = null;
         state.aesKey = null;
@@ -2927,7 +3165,7 @@
       }
 
       async function handleUnexpectedDisconnect(reasonMessage) {
-        if (!state.peer && !state.conn) return;
+        if (!state.peer && !state.conn && !state.wssClient) return;
         state.intentionalDisconnect = true;
         showToast(reasonMessage, 'warn');
         await wipeRoomAndSessionData();
@@ -2976,7 +3214,7 @@
 
         if (tab === 'host') {
           stopQrScanner();
-          if (!state.authenticated && (!state.peer || !state.isHost)) {
+          if (!state.authenticated && (!state.isHost || (!state.peer && !state.wssClient))) {
             startHostRoom();
           }
         } else {
@@ -2991,6 +3229,7 @@
 
       function openSettingsModal() {
         dom.settingDeviceName.value = state.settings.deviceName;
+        dom.settingSignalingMode.value = state.settings.signalingMode;
         dom.settingE2ee.checked = state.settings.e2ee && HAS_SUBTLE_CRYPTO;
         dom.settingE2ee.disabled = !HAS_SUBTLE_CRYPTO;
         dom.settingAutoDownload.checked = state.settings.autoDownload;
@@ -3002,10 +3241,12 @@
       }
 
       function saveSettings() {
+        const prevSigMode = state.settings.signalingMode;
         state.settings.deviceName = sanitizeFileName(dom.settingDeviceName.value || detectDefaultDeviceName());
+        state.settings.signalingMode = dom.settingSignalingMode.value || 'auto';
         state.settings.e2ee = HAS_SUBTLE_CRYPTO && dom.settingE2ee.checked;
         state.settings.autoDownload = dom.settingAutoDownload.checked;
-        state.settings.chunkSize = Number(dom.settingChunkSize.value) || 65536;
+        state.settings.chunkSize = Number(dom.settingChunkSize.value) || 61440;
         state.settings.turnUrl = dom.settingTurnUrl.value.trim();
         state.settings.turnUser = dom.settingTurnUser.value.trim();
         state.settings.turnPass = dom.settingTurnPass.value;
@@ -3016,6 +3257,10 @@
 
         dom.settingsModal.classList.remove('open');
         showToast('Nastavenia boli uložené.', 'success');
+
+        if (prevSigMode !== state.settings.signalingMode && !state.authenticated && state.pairTab === 'host') {
+          startHostRoom();
+        }
       }
 
       function loadSavedSettings() {
@@ -3024,9 +3269,10 @@
           if (!raw) return;
           const parsed = JSON.parse(raw);
           if (parsed.deviceName) state.settings.deviceName = parsed.deviceName;
+          if (['auto', 'peerjs', 'wss'].includes(parsed.signalingMode)) state.settings.signalingMode = parsed.signalingMode;
           if (typeof parsed.e2ee === 'boolean') state.settings.e2ee = parsed.e2ee && HAS_SUBTLE_CRYPTO;
           if (typeof parsed.autoDownload === 'boolean') state.settings.autoDownload = parsed.autoDownload;
-          if ([16384, 65536, 131072].includes(Number(parsed.chunkSize))) state.settings.chunkSize = Number(parsed.chunkSize);
+          if ([16384, 61440, 131072].includes(Number(parsed.chunkSize))) state.settings.chunkSize = Number(parsed.chunkSize);
           if (typeof parsed.turnUrl === 'string') state.settings.turnUrl = parsed.turnUrl;
           if (typeof parsed.turnUser === 'string') state.settings.turnUser = parsed.turnUser;
           if (typeof parsed.turnPass === 'string') state.settings.turnPass = parsed.turnPass;
@@ -3144,11 +3390,14 @@
         dom.btnSaveSettings.addEventListener('click', saveSettings);
         dom.btnTestNetwork.addEventListener('click', runNetworkIceTest);
 
-        // Automatické obnovenie signalizácie pri prebudení telefónu
         document.addEventListener('visibilitychange', () => {
-          if (document.visibilityState === 'visible' && state.peer && state.peer.disconnected && !state.peer.destroyed && !state.intentionalDisconnect) {
-            addDiagLog('Obrazovka prebudená – obnovujem signalizáciu...', 'warn');
-            try { state.peer.reconnect(); } catch {}
+          if (document.visibilityState === 'visible' && !state.authenticated && state.isHost && !state.intentionalDisconnect) {
+            if (state.peer && state.peer.disconnected && !state.peer.destroyed) {
+              try { state.peer.reconnect(); } catch {}
+            }
+            if ((!state.wssClient || !state.wssClient.connected) && state.settings.signalingMode !== 'peerjs' && state.roomPeerId) {
+              startWssHostListener(state.roomPeerId, state.roomCode);
+            }
           }
         });
 
@@ -3179,8 +3428,15 @@
         let attempts = 0;
         const waitForDeps = setInterval(() => {
           attempts++;
-          if (typeof Peer !== 'undefined') {
+          if (typeof Peer !== 'undefined' || typeof mqtt !== 'undefined' || attempts > 80) {
             clearInterval(waitForDeps);
+
+            if (typeof Peer === 'undefined' && typeof mqtt === 'undefined') {
+              setConnectionStatus('error', 'CHYBA SIETE');
+              addDiagLog('Nepodarilo sa načítať PeerJS ani MQTT knižnicu.', 'err');
+              showToast('Skontrolujte pripojenie k internetu alebo adblocker.', 'error');
+              return;
+            }
 
             const params = new URLSearchParams(window.location.search);
             const pairParam = normalizeCode(params.get('pair'));
@@ -3193,11 +3449,6 @@
             } else {
               switchMode('send');
             }
-          } else if (attempts > 160) {
-            clearInterval(waitForDeps);
-            setConnectionStatus('error', 'CHÝBA PEERJS');
-            addDiagLog('Nepodarilo sa načítať PeerJS zo žiadneho CDN (skontrolujte internet/adblock).', 'err');
-            showToast('Nepodarilo sa načítať komunikačnú knižnicu PeerJS. Skontrolujte adblocker alebo internet.', 'error');
           }
         }, 60);
       }
