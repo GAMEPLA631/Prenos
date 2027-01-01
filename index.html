@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
   <meta name="theme-color" content="#07050f">
-  <meta name="description" content="GROOVE TRANSFER – Priamy P2P prenos veľkých súborov medzi telefónom a počítačom cez WebRTC.">
+  <meta name="description" content="GROOVE TRANSFER – Prenos veľkých súborov medzi telefónom a počítačom cez WebRTC P2P alebo Cloudovú databázu Gofile.io.">
   <title>GROOVE TRANSFER – Phone to PC</title>
 
   <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -31,6 +31,7 @@
       --neon-purple: #a855f7;
       --neon-magenta: #d946ef;
       --neon-indigo: #6366f1;
+      --neon-cyan: #06b6d4;
       --success: #10b981;
       --warning: #f59e0b;
       --danger: #ef4444;
@@ -75,7 +76,7 @@
     }
 
     .app-shell {
-      position: relative; z-index: 1; max-width: 1240px; margin: 0 auto;
+      position: relative; z-index: 1; max-width: 1260px; margin: 0 auto;
       padding: 20px 18px 48px; display: flex; flex-direction: column; gap: 20px;
     }
 
@@ -130,6 +131,11 @@
       color: #6ee7b7; box-shadow: 0 0 20px rgba(16, 185, 129, 0.2);
     }
     .status-pill[data-state="connected"] .status-dot { background: var(--success); box-shadow: 0 0 10px var(--success); }
+    .status-pill[data-state="cloud"] {
+      border-color: rgba(6, 182, 212, 0.6); background: rgba(8, 51, 68, 0.42);
+      color: #67e8f9; box-shadow: 0 0 20px rgba(6, 182, 212, 0.22);
+    }
+    .status-pill[data-state="cloud"] .status-dot { background: #22d3ee; box-shadow: 0 0 10px #22d3ee; }
     .status-pill[data-state="error"] { border-color: rgba(239, 68, 68, 0.55); color: #fca5a5; }
     .status-pill[data-state="error"] .status-dot { background: var(--danger); }
 
@@ -173,6 +179,10 @@
       background: linear-gradient(135deg, #1d4ed8 0%, #4f46e5 100%);
       border-color: rgba(99, 102, 241, 0.5); box-shadow: 0 4px 20px rgba(59, 130, 246, 0.3);
     }
+    .btn-cyan {
+      background: linear-gradient(135deg, #0891b2 0%, #2563eb 100%);
+      border-color: rgba(34, 211, 238, 0.5); box-shadow: 0 4px 20px rgba(6, 182, 212, 0.3);
+    }
     .btn-danger {
       background: rgba(239, 68, 68, 0.14); border-color: rgba(239, 68, 68, 0.42); color: #fca5a5;
     }
@@ -189,21 +199,26 @@
     }
     .security-banner.visible { display: flex; }
 
-    .mode-selector { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+    /* 3 režimy: P2P Odosielanie, P2P Prijímanie, Cloudová databáza Gofile.io */
+    .mode-selector { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
     .mode-card {
-      position: relative; overflow: hidden; padding: 22px 20px;
+      position: relative; overflow: hidden; padding: 18px 16px;
       border-radius: var(--radius-lg); border: 1px solid var(--panel-border);
       background: linear-gradient(145deg, rgba(22, 13, 44, 0.82) 0%, rgba(10, 16, 40, 0.82) 100%);
       cursor: pointer; text-align: left; color: var(--text-primary);
-      display: flex; align-items: center; gap: 16px; transition: var(--transition); font-family: inherit;
+      display: flex; align-items: center; gap: 14px; transition: var(--transition); font-family: inherit;
     }
     .mode-card:hover { border-color: var(--neon-purple); transform: translateY(-2px); box-shadow: var(--shadow-neon); }
     .mode-card.active {
       border-color: var(--neon-magenta);
       box-shadow: 0 0 34px rgba(192, 38, 211, 0.28), inset 0 0 0 1px rgba(217, 70, 239, 0.35);
     }
+    .mode-card.cloud-card.active {
+      border-color: var(--neon-cyan);
+      box-shadow: 0 0 34px rgba(6, 182, 212, 0.28), inset 0 0 0 1px rgba(34, 211, 238, 0.38);
+    }
 
-    .mode-icon { width: 54px; height: 54px; border-radius: 16px; display: grid; place-items: center; flex-shrink: 0; }
+    .mode-icon { width: 50px; height: 50px; border-radius: 15px; display: grid; place-items: center; flex-shrink: 0; }
     .mode-icon.send {
       background: linear-gradient(135deg, rgba(168, 85, 247, 0.28), rgba(217, 70, 239, 0.22));
       border: 1px solid rgba(192, 132, 252, 0.4); color: #e879f9;
@@ -212,11 +227,15 @@
       background: linear-gradient(135deg, rgba(59, 130, 246, 0.28), rgba(99, 102, 241, 0.22));
       border: 1px solid rgba(129, 140, 248, 0.4); color: #60a5fa;
     }
-    .mode-icon svg { width: 26px; height: 26px; }
-    .mode-info h2 { font-size: 1.05rem; font-weight: 800; letter-spacing: 0.04em; }
-    .mode-info p { font-size: 0.82rem; color: var(--text-secondary); margin-top: 3px; }
+    .mode-icon.cloud {
+      background: linear-gradient(135deg, rgba(6, 182, 212, 0.28), rgba(37, 99, 235, 0.22));
+      border: 1px solid rgba(34, 211, 238, 0.45); color: #22d3ee;
+    }
+    .mode-icon svg { width: 25px; height: 25px; }
+    .mode-info h2 { font-size: 0.98rem; font-weight: 800; letter-spacing: 0.03em; }
+    .mode-info p { font-size: 0.78rem; color: var(--text-secondary); margin-top: 3px; }
 
-    .workspace-grid { display: grid; grid-template-columns: 400px minmax(0, 1fr); gap: 20px; align-items: start; }
+    .workspace-grid { display: grid; grid-template-columns: 405px minmax(0, 1fr); gap: 20px; align-items: start; }
     .panel-section { padding: 22px; display: flex; flex-direction: column; gap: 16px; }
     .section-header { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
     .section-title {
@@ -281,6 +300,44 @@
     .scanner-box.active { display: block; }
     #qr-reader { width: 100%; }
 
+    /* Cloudová databáza panel */
+    .cloud-box-card {
+      display: flex; flex-direction: column; gap: 14px; padding: 18px;
+      border-radius: var(--radius-md);
+      background: linear-gradient(145deg, rgba(6, 78, 100, 0.22), rgba(14, 10, 32, 0.84));
+      border: 1px solid rgba(34, 211, 238, 0.35);
+    }
+
+    .endpoint-tag {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.72rem;
+      color: #67e8f9;
+      background: rgba(6, 182, 212, 0.14);
+      border: 1px solid rgba(34, 211, 238, 0.32);
+      padding: 6px 10px;
+      border-radius: 8px;
+      word-break: break-all;
+    }
+
+    .cloud-item {
+      padding: 14px 16px;
+      border-radius: var(--radius-md);
+      background: rgba(8, 16, 32, 0.82);
+      border: 1px solid rgba(34, 211, 238, 0.28);
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      animation: fadeSlideIn 0.22s ease;
+    }
+
+    .cloud-item-top {
+      display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap;
+    }
+
+    .cloud-item-actions {
+      display: flex; align-items: center; gap: 8px; flex-wrap: wrap;
+    }
+
     .diag-box {
       padding: 12px 14px; border-radius: 12px;
       background: rgba(5, 4, 14, 0.75); border: 1px solid rgba(168, 85, 247, 0.2);
@@ -330,6 +387,7 @@
     .limits-row strong { color: var(--text-primary); }
     .progress-track { width: 100%; height: 7px; border-radius: 999px; background: rgba(255, 255, 255, 0.08); overflow: hidden; }
     .progress-fill { height: 100%; width: 0%; border-radius: 999px; background: linear-gradient(90deg, #6366f1 0%, #a855f7 55%, #ec4899 100%); transition: width 0.2s ease; }
+    .progress-fill.cloud { background: linear-gradient(90deg, #06b6d4 0%, #3b82f6 100%); }
 
     .dropzone {
       position: relative; border: 2px dashed rgba(168, 85, 247, 0.4);
@@ -340,11 +398,19 @@
       border-color: var(--neon-magenta); background: rgba(168, 85, 247, 0.12);
       box-shadow: inset 0 0 30px rgba(168, 85, 247, 0.15);
     }
+    .dropzone.cloud-zone { border-color: rgba(34, 211, 238, 0.45); }
+    .dropzone.cloud-zone:hover, .dropzone.cloud-zone.dragover {
+      border-color: #22d3ee; background: rgba(6, 182, 212, 0.12);
+      box-shadow: inset 0 0 30px rgba(6, 182, 212, 0.16);
+    }
     .dropzone.disabled { opacity: 0.55; cursor: not-allowed; }
     .dropzone-icon {
       width: 50px; height: 50px; margin: 0 auto 12px; border-radius: 14px;
       background: rgba(168, 85, 247, 0.16); border: 1px solid rgba(192, 132, 252, 0.35);
       display: grid; place-items: center; color: #e879f9;
+    }
+    .dropzone.cloud-zone .dropzone-icon {
+      background: rgba(6, 182, 212, 0.16); border-color: rgba(34, 211, 238, 0.4); color: #22d3ee;
     }
     .dropzone h3 { font-size: 1rem; font-weight: 700; }
     .dropzone p { font-size: 0.82rem; color: var(--text-secondary); margin-top: 5px; }
@@ -371,6 +437,7 @@
     .dir-badge { padding: 4px 8px; border-radius: 7px; font-size: 0.68rem; font-weight: 800; letter-spacing: 0.06em; flex-shrink: 0; }
     .dir-badge.out { background: rgba(168, 85, 247, 0.22); color: #e879f9; border: 1px solid rgba(192, 132, 252, 0.4); }
     .dir-badge.in { background: rgba(59, 130, 246, 0.22); color: #93c5fd; border: 1px solid rgba(96, 165, 250, 0.4); }
+    .dir-badge.cloud { background: rgba(6, 182, 212, 0.22); color: #67e8f9; border: 1px solid rgba(34, 211, 238, 0.45); }
 
     .file-name { font-size: 0.9rem; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
     .file-size { font-size: 0.76rem; color: var(--text-secondary); font-family: 'JetBrains Mono', monospace; }
@@ -443,13 +510,15 @@
 
     .hidden { display: none !important; }
 
-    @media (max-width: 960px) { .workspace-grid { grid-template-columns: 1fr; } }
+    @media (max-width: 1024px) {
+      .mode-selector { grid-template-columns: 1fr; }
+      .workspace-grid { grid-template-columns: 1fr; }
+    }
     @media (max-width: 640px) {
       .app-shell { padding: 14px 12px 36px; gap: 14px; }
       .topbar { padding: 14px 16px; }
       .brand-text h1 { font-size: 1.12rem; }
-      .mode-selector { grid-template-columns: 1fr; }
-      .mode-card { padding: 18px 16px; }
+      .mode-card { padding: 16px 14px; }
       .panel-section { padding: 16px; }
       .code-input-row { flex-direction: column; }
       .toast-container { right: 12px; bottom: 12px; width: calc(100% - 24px); }
@@ -496,10 +565,11 @@
         <line x1="12" y1="9" x2="12" y2="13"></line>
         <line x1="12" y1="17" x2="12.01" y2="17"></line>
       </svg>
-      <span>Bežíte mimo HTTPS (<code>crypto.subtle</code> a kamera vyžadujú HTTPS na GitHub Pages). Párovanie funguje v záložnom režime s DTLS šifrovaním WebRTC.</span>
+      <span>Bežíte mimo HTTPS (<code>crypto.subtle</code> a kamera vyžadujú HTTPS na GitHub Pages). Párovanie funguje v záložnom režime.</span>
     </div>
 
-    <section class="mode-selector" aria-label="Výber smeru prenosu">
+    <!-- 3 hlavné režimy prenosu -->
+    <section class="mode-selector" aria-label="Výber spôsobu prenosu">
       <button id="btn-mode-send" class="mode-card active" type="button">
         <div class="mode-icon send">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
@@ -510,7 +580,7 @@
         </div>
         <div class="mode-info">
           <h2>ODOSIELAŤ SÚBORY</h2>
-          <p>Vygeneruje QR kód a párovací kód pre druhé zariadenie alebo odošle vybrané súbory.</p>
+          <p>Priamy WebRTC prenos (vyžaduje QR / párovací kód).</p>
         </div>
       </button>
 
@@ -524,106 +594,201 @@
         </div>
         <div class="mode-info">
           <h2>PRIJÍMAŤ SÚBORY</h2>
-          <p>Naskenujte QR kód alebo zadajte párovací kód a prijímajte súbory priamo do zariadenia.</p>
+          <p>Priamy WebRTC prenos (skenujte QR alebo zadajte kód).</p>
+        </div>
+      </button>
+
+      <button id="btn-mode-cloud" class="mode-card cloud-card" type="button">
+        <div class="mode-icon cloud">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M18 10h-1.26A8 8 0 1 0 9 20h9a5 5 0 0 0 0-10z"></path>
+          </svg>
+        </div>
+        <div class="mode-info">
+          <h2>CLOUDOVÁ DATABÁZA</h2>
+          <p>Bez QR kódu (Gofile.io). Nahrajte až 10 súborov a automaticky sa prenesú do PC.</p>
         </div>
       </button>
     </section>
 
     <main class="workspace-grid">
+      <!-- Ľavý stĺpec: Párovanie (P2P) ALEBO Cloudová schránka (Gofile.io) -->
       <aside class="glass-panel panel-section">
-        <div class="section-header">
-          <div class="section-title">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-              <rect x="3" y="3" width="7" height="7"></rect>
-              <rect x="14" y="3" width="7" height="7"></rect>
-              <rect x="14" y="14" width="7" height="7"></rect>
-              <rect x="3" y="14" width="7" height="7"></rect>
-            </svg>
-            <span>Párovanie zariadení</span>
-          </div>
-          <button id="btn-disconnect" class="btn btn-danger btn-sm hidden" type="button">Odpojiť</button>
-        </div>
-
-        <div id="connected-peer-card" class="connected-peer-card">
-          <div class="peer-meta">
-            <div class="peer-avatar">
-              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
-                <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"></path>
-                <polyline points="22 4 12 14.01 9 11.01"></polyline>
+        <!-- SEKCE P2P (QR kód a párovanie) -->
+        <div id="p2p-sidebar-block">
+          <div class="section-header" style="margin-bottom: 14px;">
+            <div class="section-title">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <rect x="3" y="3" width="7" height="7"></rect>
+                <rect x="14" y="3" width="7" height="7"></rect>
+                <rect x="14" y="14" width="7" height="7"></rect>
+                <rect x="3" y="14" width="7" height="7"></rect>
               </svg>
+              <span>Párovanie zariadení (QR)</span>
             </div>
-            <div class="peer-details">
-              <h3 id="remote-device-name">Pripojené zariadenie</h3>
-              <p>Priamy WebRTC DataChannel (obojsmerný prenos aktívny)</p>
+            <button id="btn-disconnect" class="btn btn-danger btn-sm hidden" type="button">Odpojiť</button>
+          </div>
+
+          <div id="connected-peer-card" class="connected-peer-card">
+            <div class="peer-meta">
+              <div class="peer-avatar">
+                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+                  <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"></path>
+                  <polyline points="22 4 12 14.01 9 11.01"></polyline>
+                </svg>
+              </div>
+              <div class="peer-details">
+                <h3 id="remote-device-name">Pripojené zariadenie</h3>
+                <p>Priamy WebRTC DataChannel (obojsmerný prenos aktívny)</p>
+              </div>
+            </div>
+            <div class="crypto-badge">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+                <rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect>
+                <path d="M7 11V7a5 5 0 0 1 10 0v4"></path>
+              </svg>
+              <span id="encryption-status-label">Web Crypto AES-256-GCM + DTLS aktívne</span>
             </div>
           </div>
-          <div class="crypto-badge">
-            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
-              <rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect>
-              <path d="M7 11V7a5 5 0 0 1 10 0v4"></path>
-            </svg>
-            <span id="encryption-status-label">Web Crypto AES-256-GCM + DTLS aktívne</span>
+
+          <div id="pairing-controls-wrap">
+            <div class="pair-tabs">
+              <button id="tab-host" class="pair-tab active" type="button">QR kód a kód</button>
+              <button id="tab-join" class="pair-tab" type="button">Zadať / Skenovať</button>
+            </div>
+
+            <div id="panel-host" class="qr-card" style="margin-top: 14px;">
+              <div class="qr-frame" id="qrcode-container">
+                <div class="qr-placeholder">Inicializujem miestnosť...</div>
+              </div>
+
+              <div class="code-display">
+                <span class="code-label">Jedinečný párovací kód</span>
+                <div class="pairing-code-box">
+                  <span id="my-pairing-code" class="pairing-code-value">---- ----</span>
+                  <button id="btn-copy-code" class="btn btn-sm" type="button" title="Kopírovať kód">Kopírovať</button>
+                </div>
+              </div>
+
+              <div style="display:flex; gap:8px; width:100%;">
+                <button id="btn-regenerate-room" class="btn btn-sm" style="flex:1;" type="button">Nový kód</button>
+                <button id="btn-copy-link" class="btn btn-sm" style="flex:1;" type="button">Kopírovať odkaz</button>
+              </div>
+            </div>
+
+            <div id="panel-join" class="join-card hidden" style="margin-top: 14px;">
+              <div class="input-group">
+                <label for="input-pairing-code">Zadajte párovací kód</label>
+                <div class="code-input-row">
+                  <input id="input-pairing-code" class="text-input mono" type="text" maxlength="9" placeholder="XXXX-XXXX" autocomplete="off" spellcheck="false">
+                  <button id="btn-connect-code" class="btn btn-primary" type="button">Pripojiť</button>
+                </div>
+              </div>
+
+              <div style="display:flex; gap:8px; flex-wrap:wrap;">
+                <button id="btn-toggle-scanner" class="btn btn-blue" style="flex:1;" type="button">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M23 19a2 2 0 0 1-2 2h-4"></path>
+                    <path d="M1 19a2 2 0 0 0 2 2h4"></path>
+                    <path d="M23 5a2 2 0 0 0-2-2h-4"></path>
+                    <path d="M1 5a2 2 0 0 1 2-2h4"></path>
+                    <line x1="7" y1="12" x2="17" y2="12"></line>
+                  </svg>
+                  <span id="scanner-btn-label">Skenovať QR kamerou</span>
+                </button>
+
+                <label class="btn" style="cursor:pointer;">
+                  <input id="qr-image-file-input" type="file" accept="image/*" class="hidden">
+                  <span>QR z obrázka</span>
+                </label>
+              </div>
+
+              <div id="scanner-box" class="scanner-box">
+                <div id="qr-reader"></div>
+              </div>
+            </div>
+          </div>
+
+          <div class="limits-bar" style="margin-top: 16px;">
+            <div class="limits-row">
+              <span>Využitie P2P relácie (max 10 GB)</span>
+              <strong id="session-usage-text">0 B / 10 GB</strong>
+            </div>
+            <div class="progress-track">
+              <div id="session-usage-bar" class="progress-fill"></div>
+            </div>
+            <div class="limits-row">
+              <span>Max. veľkosť 1 súboru: <strong>2 GB</strong></span>
+              <span>Max. zariadení: <strong>2</strong></span>
+            </div>
           </div>
         </div>
 
-        <div id="pairing-controls-wrap">
-          <div class="pair-tabs">
-            <button id="tab-host" class="pair-tab active" type="button">QR kód a kód</button>
-            <button id="tab-join" class="pair-tab" type="button">Zadať / Skenovať</button>
-          </div>
-
-          <div id="panel-host" class="qr-card" style="margin-top: 14px;">
-            <div class="qr-frame" id="qrcode-container">
-              <div class="qr-placeholder">Inicializujem miestnosť...</div>
-            </div>
-
-            <div class="code-display">
-              <span class="code-label">Jedinečný párovací kód</span>
-              <div class="pairing-code-box">
-                <span id="my-pairing-code" class="pairing-code-value">---- ----</span>
-                <button id="btn-copy-code" class="btn btn-sm" type="button" title="Kopírovať kód">Kopírovať</button>
-              </div>
-            </div>
-
-            <div style="display:flex; gap:8px; width:100%;">
-              <button id="btn-regenerate-room" class="btn btn-sm" style="flex:1;" type="button">Nový kód</button>
-              <button id="btn-copy-link" class="btn btn-sm" style="flex:1;" type="button">Kopírovať odkaz</button>
+        <!-- SEKCIA CLOUDOVÁ DATABÁZA (Bez QR kódu, Gofile.io) -->
+        <div id="cloud-sidebar-block" class="hidden">
+          <div class="section-header" style="margin-bottom: 14px;">
+            <div class="section-title" style="color: #67e8f9;">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="color:#22d3ee;">
+                <path d="M18 10h-1.26A8 8 0 1 0 9 20h9a5 5 0 0 0 0-10z"></path>
+              </svg>
+              <span>Cloudová databáza (Bez QR)</span>
             </div>
           </div>
 
-          <div id="panel-join" class="join-card hidden" style="margin-top: 14px;">
+          <div class="cloud-box-card">
+            <div class="endpoint-tag">Endpoint: https://upload.gofile.io/uploadfile</div>
+
             <div class="input-group">
-              <label for="input-pairing-code">Zadajte párovací kód</label>
+              <label for="input-cloud-box-key">Názov / Kľúč vašej schránky (zadajte rovnaký na mobile aj PC)</label>
               <div class="code-input-row">
-                <input id="input-pairing-code" class="text-input mono" type="text" maxlength="9" placeholder="XXXX-XXXX" autocomplete="off" spellcheck="false">
-                <button id="btn-connect-code" class="btn btn-primary" type="button">Pripojiť</button>
+                <input id="input-cloud-box-key" class="text-input" type="text" maxlength="40" placeholder="napr. moj-prenos" autocomplete="off">
+                <button id="btn-connect-cloud" class="btn btn-cyan" type="button">Pripojiť</button>
               </div>
             </div>
 
-            <div style="display:flex; gap:8px; flex-wrap:wrap;">
-              <button id="btn-toggle-scanner" class="btn btn-blue" style="flex:1;" type="button">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                  <path d="M23 19a2 2 0 0 1-2 2h-4"></path>
-                  <path d="M1 19a2 2 0 0 0 2 2h4"></path>
-                  <path d="M23 5a2 2 0 0 0-2-2h-4"></path>
-                  <path d="M1 5a2 2 0 0 1 2-2h4"></path>
-                  <line x1="7" y1="12" x2="17" y2="12"></line>
-                </svg>
-                <span id="scanner-btn-label">Skenovať QR kamerou</span>
-              </button>
+            <p style="font-size: 0.77rem; color: var(--text-secondary); line-height: 1.45;">
+              Nevyžaduje QR kód ani WebRTC. Súbor nahráte do cloudovej databázy Gofile.io, automaticky sa zobrazí na druhom zariadení, stiahnete si ho a po stiahnutí sa automaticky vymaže.
+            </p>
 
-              <label class="btn" style="cursor:pointer;">
-                <input id="qr-image-file-input" type="file" accept="image/*" class="hidden">
-                <span>QR z obrázka</span>
+            <div class="setting-row" style="padding: 10px 12px;">
+              <div class="setting-info">
+                <h4 style="font-size:0.82rem;">Automaticky vymazať po stiahnutí</h4>
+                <p style="font-size:0.72rem;">Po kliknutí na stiahnutie odstráni súbor z Gofile.</p>
+              </div>
+              <label class="switch">
+                <input id="cloud-auto-delete" type="checkbox" checked>
+                <span class="slider"></span>
               </label>
             </div>
 
-            <div id="scanner-box" class="scanner-box">
-              <div id="qr-reader"></div>
+            <div class="setting-row" style="padding: 10px 12px;">
+              <div class="setting-info">
+                <h4 style="font-size:0.82rem;">Auto-otvoriť na stiahnutie v PC</h4>
+                <p style="font-size:0.72rem;">Pri príchode súboru automaticky otvorí sťahovanie.</p>
+              </div>
+              <label class="switch">
+                <input id="cloud-auto-open" type="checkbox" checked>
+                <span class="slider"></span>
+              </label>
+            </div>
+          </div>
+
+          <div class="limits-bar" style="margin-top: 14px; border-color: rgba(34, 211, 238, 0.3);">
+            <div class="limits-row">
+              <span>Limit cloudovej databázy</span>
+              <strong id="cloud-count-text">0 / 10 súborov</strong>
+            </div>
+            <div class="progress-track">
+              <div id="cloud-count-bar" class="progress-fill cloud"></div>
+            </div>
+            <div class="limits-row">
+              <span>Max. súborov naraz: <strong>10</strong></span>
+              <span>Po stiahnutí: <strong>Auto-zmazanie</strong></span>
             </div>
           </div>
         </div>
 
+        <!-- Spoločná živá diagnostika -->
         <div class="diag-box">
           <div class="diag-header">
             <span>Diagnostika spojenia</span>
@@ -634,22 +799,9 @@
           </div>
           <div id="diag-log" class="diag-log"></div>
         </div>
-
-        <div class="limits-bar">
-          <div class="limits-row">
-            <span>Využitie relácie (max 10 GB)</span>
-            <strong id="session-usage-text">0 B / 10 GB</strong>
-          </div>
-          <div class="progress-track">
-            <div id="session-usage-bar" class="progress-fill"></div>
-          </div>
-          <div class="limits-row">
-            <span>Max. veľkosť 1 súboru: <strong>2 GB</strong></span>
-            <span>Max. zariadení: <strong>2</strong></span>
-          </div>
-        </div>
       </aside>
 
+      <!-- Pravý stĺpec: Prenos súborov a História -->
       <div style="display:flex; flex-direction:column; gap:20px;">
         <section class="glass-panel panel-section">
           <div class="section-header">
@@ -659,7 +811,7 @@
                 <line x1="12" y1="12" x2="12" y2="21"></line>
                 <path d="M20.39 18.39A5 5 0 0 0 18 9h-1.26A8 8 0 1 0 3 16.3"></path>
               </svg>
-              <span>Panel prenášaných súborov</span>
+              <span id="transfer-panel-heading">Panel prenášaných súborov</span>
             </div>
 
             <button id="btn-select-files" class="btn btn-primary btn-sm" type="button" disabled>
@@ -691,8 +843,22 @@
             </div>
           </div>
 
+          <!-- Aktívne prenosy (P2P aj prebiehajúce nahrávanie do Gofile) -->
           <div id="active-transfers-list" class="transfer-list">
             <div class="empty-state">Momentálne neprebieha žiadny prenos súborov.</div>
+          </div>
+
+          <!-- Súbory pripravené v Cloudovej databáze Gofile.io -->
+          <div id="cloud-files-section" class="hidden" style="display:flex; flex-direction:column; gap:10px; margin-top:6px;">
+            <div class="section-header">
+              <div class="section-title" style="font-size:0.84rem; color:#67e8f9;">
+                <span>Súbory v cloudovej databáze Gofile.io (max. 10)</span>
+              </div>
+              <button id="btn-cloud-sync" class="btn btn-sm" type="button">Obnoviť zoznam</button>
+            </div>
+            <div id="cloud-files-list" class="transfer-list">
+              <div class="empty-state">V cloudovej schránke zatiaľ nie sú žiadne súbory. Nahrajte súbor z mobilu alebo PC.</div>
+            </div>
           </div>
         </section>
 
@@ -737,8 +903,8 @@
 
       <div class="setting-row">
         <div class="setting-info">
-          <h4>Signalizačný server</h4>
-          <p>Automaticky kombinuje PeerJS (0.peerjs.com) a záložné WSS brokery (EMQX / HiveMQ).</p>
+          <h4>Signalizačný server (pre P2P režim)</h4>
+          <p>Automaticky kombinuje PeerJS (0.peerjs.com) a záložné WSS brokery.</p>
         </div>
         <select id="setting-signaling-mode" class="text-input">
           <option value="auto" selected>Auto (PeerJS + WSS)</option>
@@ -771,7 +937,7 @@
 
       <div class="setting-row">
         <div class="setting-info">
-          <h4>Veľkosť dátového bloku (Chunk)</h4>
+          <h4>Veľkosť dátového bloku (Chunk pre P2P)</h4>
           <p>60 KB je optimálne pre mobilné telefóny s kontrolou spätného tlaku.</p>
         </div>
         <select id="setting-chunk-size" class="text-input">
@@ -782,7 +948,7 @@
       </div>
 
       <div class="input-group">
-        <label for="setting-turn-url">Voliteľný vlastný TURN server (pre mobilné dáta / prísne siete)</label>
+        <label for="setting-turn-url">Voliteľný vlastný TURN server (pre P2P cez 4G/5G a prísne siete)</label>
         <input id="setting-turn-url" class="text-input" type="text" placeholder="turn:vas-server.sk:3478 alebo turns:...:443?transport=tcp">
       </div>
 
@@ -803,8 +969,9 @@
       <div id="net-test-result" class="net-test-result"></div>
 
       <div class="nat-notice">
-        <strong>Prečo sa niekedy nedá pripojiť (STUN vs TURN):</strong><br>
-        Priame WebRTC spojenie cez verejné STUN servery funguje vtedy, ak sú obe zariadenia na <strong>rovnakej Wi-Fi sieti</strong> (alebo mobilnom hotspote) alebo na otvorených sieťach. Ak je mobil na <strong>4G/5G mobilných dátach</strong> a počítač na domácej/firemnej Wi-Fi, operátori používajú tzv. symetrický CGNAT, ktorý priame spojenie bez <strong>TURN relay servera</strong> zablokuje.
+        <strong>Rozdiel medzi P2P (QR kód) a Cloudovou databázou (Gofile.io):</strong><br>
+        • <strong>P2P (QR kód):</strong> Súbory idú priamo medzi mobilom a PC bez akéhokoľvek servera (najlepšie na rovnakej Wi-Fi alebo hotspote; medzi 4G/5G a Wi-Fi môže vyžadovať TURN server).<br>
+        • <strong>Cloudová databáza (Gofile.io):</strong> Bez QR kódu. Nahrá súbor na <code>https://upload.gofile.io/uploadfile</code> (max. 10 súborov), automaticky ho ukáže na druhom zariadení a po stiahnutí ho z Gofile vymaže.
       </div>
 
       <button id="btn-save-settings" class="btn btn-primary" type="button">Uložiť nastavenia</button>
@@ -822,6 +989,9 @@
        * ========================================================================== */
       const MAX_FILE_BYTES = 2 * 1024 * 1024 * 1024;
       const MAX_SESSION_BYTES = 10 * 1024 * 1024 * 1024;
+      const MAX_CLOUD_FILES = 10;
+      const GOFILE_UPLOAD_ENDPOINT = 'https://upload.gofile.io/uploadfile';
+      const GOFILE_DELETE_ENDPOINT = 'https://api.gofile.io/contents';
       const MAX_FAILED_AUTH = 3;
       const BUFFER_HIGH_WATER_MARK = 768 * 1024;
       const BUFFER_LOW_THRESHOLD = 192 * 1024;
@@ -846,7 +1016,7 @@
        * STAV APLIKÁCIE
        * ========================================================================== */
       const state = {
-        mode: 'send',
+        mode: 'send',              // 'send' | 'receive' | 'cloud'
         pairTab: 'host',
         peer: null,
         peerReady: false,
@@ -882,6 +1052,17 @@
         connectionWatchdog: null,
         iceCandidatesFound: new Set(),
         monitoredPcs: new WeakSet(),
+        /* Stav pre Cloudovú databázu (Gofile.io) */
+        cloudBoxKey: 'groove-cloud-box',
+        cloudTopic: '',
+        cloudSyncClient: null,
+        cloudConnected: false,
+        cloudAesKey: null,
+        cloudFiles: [],
+        cloudActiveUploads: new Map(),
+        cloudAutoDelete: true,
+        cloudAutoOpen: true,
+        cloudDeleteTimers: new Map(),
         settings: {
           deviceName: detectDefaultDeviceName(),
           signalingMode: 'auto',
@@ -903,6 +1084,9 @@
         statusText: document.getElementById('connection-status-text'),
         btnModeSend: document.getElementById('btn-mode-send'),
         btnModeReceive: document.getElementById('btn-mode-receive'),
+        btnModeCloud: document.getElementById('btn-mode-cloud'),
+        p2pSidebarBlock: document.getElementById('p2p-sidebar-block'),
+        cloudSidebarBlock: document.getElementById('cloud-sidebar-block'),
         btnDisconnect: document.getElementById('btn-disconnect'),
         connectedPeerCard: document.getElementById('connected-peer-card'),
         remoteDeviceName: document.getElementById('remote-device-name'),
@@ -923,11 +1107,21 @@
         scannerBtnLabel: document.getElementById('scanner-btn-label'),
         scannerBox: document.getElementById('scanner-box'),
         qrImageFileInput: document.getElementById('qr-image-file-input'),
+        inputCloudBoxKey: document.getElementById('input-cloud-box-key'),
+        btnConnectCloud: document.getElementById('btn-connect-cloud'),
+        cloudAutoDelete: document.getElementById('cloud-auto-delete'),
+        cloudAutoOpen: document.getElementById('cloud-auto-open'),
+        cloudCountText: document.getElementById('cloud-count-text'),
+        cloudCountBar: document.getElementById('cloud-count-bar'),
+        cloudFilesSection: document.getElementById('cloud-files-section'),
+        cloudFilesList: document.getElementById('cloud-files-list'),
+        btnCloudSync: document.getElementById('btn-cloud-sync'),
         diagLog: document.getElementById('diag-log'),
         diagIceType: document.getElementById('diag-ice-type'),
         btnCopyDiag: document.getElementById('btn-copy-diag'),
         sessionUsageText: document.getElementById('session-usage-text'),
         sessionUsageBar: document.getElementById('session-usage-bar'),
+        transferPanelHeading: document.getElementById('transfer-panel-heading'),
         btnSelectFiles: document.getElementById('btn-select-files'),
         dropzone: document.getElementById('dropzone'),
         dropzoneTitle: document.getElementById('dropzone-title'),
@@ -972,7 +1166,7 @@
       function clearDiagLog() {
         if (dom.diagLog) dom.diagLog.innerHTML = '';
         state.iceCandidatesFound.clear();
-        if (dom.diagIceType) dom.diagIceType.textContent = 'ICE: čakám';
+        if (dom.diagIceType) dom.diagIceType.textContent = state.mode === 'cloud' ? 'CLOUD: Gofile.io' : 'ICE: čakám';
       }
 
       function detectDefaultDeviceName() {
@@ -1183,6 +1377,53 @@
         return { code, peerId, authKeyBytes, authKeyCrypto, aesKey };
       }
 
+      async function deriveCloudKeyMaterial(boxKeyText) {
+        const enc = new TextEncoder();
+        const normalized = String(boxKeyText || 'groove-cloud-box').trim().toLowerCase();
+        const hashBytes = await sha256Bytes(enc.encode(`gt-cloud-v1:${normalized}`));
+        const topicHash = bytesToHex(hashBytes).slice(0, 24);
+        let aesKey = null;
+        if (HAS_SUBTLE_CRYPTO) {
+          const aesRaw = await sha256Bytes(enc.encode(`gt-cloud-aes:${normalized}`));
+          aesKey = await crypto.subtle.importKey('raw', aesRaw, { name: 'AES-GCM' }, false, ['encrypt', 'decrypt']);
+        }
+        return {
+          boxKey: normalized,
+          topic: `gt-cloud/v1/${topicHash}`,
+          aesKey
+        };
+      }
+
+      async function encryptCloudJson(obj, aesKey) {
+        const text = JSON.stringify(obj);
+        if (HAS_SUBTLE_CRYPTO && aesKey) {
+          const iv = getRandomBytes(12);
+          const plain = new TextEncoder().encode(text);
+          const cipher = await crypto.subtle.encrypt({ name: 'AES-GCM', iv }, aesKey, plain);
+          const b64Iv = btoa(String.fromCharCode(...iv));
+          const cipherBytes = new Uint8Array(cipher);
+          let bin = '';
+          for (let i = 0; i < cipherBytes.length; i++) bin += String.fromCharCode(cipherBytes[i]);
+          return JSON.stringify({ enc: true, iv: b64Iv, d: btoa(bin) });
+        }
+        return text;
+      }
+
+      async function decryptCloudJson(rawStr, aesKey) {
+        const parsed = JSON.parse(rawStr);
+        if (parsed && parsed.enc && HAS_SUBTLE_CRYPTO && aesKey) {
+          const ivBin = atob(parsed.iv);
+          const iv = new Uint8Array(ivBin.length);
+          for (let i = 0; i < ivBin.length; i++) iv[i] = ivBin.charCodeAt(i);
+          const dBin = atob(parsed.d);
+          const dBytes = new Uint8Array(dBin.length);
+          for (let i = 0; i < dBin.length; i++) dBytes[i] = dBin.charCodeAt(i);
+          const plainBuf = await crypto.subtle.decrypt({ name: 'AES-GCM', iv }, aesKey, dBytes);
+          return JSON.parse(new TextDecoder().decode(plainBuf));
+        }
+        return parsed;
+      }
+
       async function signHmac(text) {
         const msgBytes = new TextEncoder().encode(text);
         if (HAS_SUBTLE_CRYPTO && state.authKeyCrypto) {
@@ -1318,7 +1559,503 @@
       }
 
       /* ==========================================================================
-       * ICE / STUN / TURN KONFIGURÁCIA A STABILNÉ MONITOROVANIE
+       * CLOUDOVÁ DATABÁZA GOFILE.IO (BEZ QR KÓDU, MAX 10 SÚBOROV, AUTO-ZMAZANIE)
+       * ========================================================================== */
+      function stopCloudSync() {
+        if (state.cloudSyncClient) {
+          try { state.cloudSyncClient.end(true); } catch {}
+          state.cloudSyncClient = null;
+        }
+        state.cloudConnected = false;
+      }
+
+      function saveCloudFilesLocal() {
+        try {
+          localStorage.setItem(`gt_cloud_files_${state.cloudBoxKey}`, JSON.stringify(state.cloudFiles));
+        } catch {}
+      }
+
+      function loadCloudFilesLocal() {
+        try {
+          const raw = localStorage.getItem(`gt_cloud_files_${state.cloudBoxKey}`);
+          const arr = raw ? JSON.parse(raw) : [];
+          return Array.isArray(arr) ? arr : [];
+        } catch {
+          return [];
+        }
+      }
+
+      async function publishCloudMessage(msgObj) {
+        if (!state.cloudSyncClient || !state.cloudSyncClient.connected || !state.cloudTopic) return;
+        const payload = await encryptCloudJson(msgObj, state.cloudAesKey);
+        state.cloudSyncClient.publish(state.cloudTopic, payload, { qos: 0 });
+      }
+
+      async function connectCloudBox(rawBoxKey) {
+        const keyInput = String(rawBoxKey || dom.inputCloudBoxKey.value || 'groove-cloud-box').trim();
+        if (!keyInput) {
+          showToast('Zadajte názov alebo kľúč cloudovej schránky.', 'warn');
+          return;
+        }
+
+        stopCloudSync();
+        clearDiagLog();
+        setConnectionStatus('connecting', 'PRIPÁJAM CLOUD...');
+        addDiagLog(`Pripájam cloudovú schránku "${keyInput}" (Gofile.io)...`);
+
+        const mat = await deriveCloudKeyMaterial(keyInput);
+        state.cloudBoxKey = mat.boxKey;
+        state.cloudTopic = mat.topic;
+        state.cloudAesKey = mat.aesKey;
+        state.cloudFiles = loadCloudFilesLocal().slice(0, MAX_CLOUD_FILES);
+        dom.inputCloudBoxKey.value = mat.boxKey;
+
+        try {
+          localStorage.setItem('gt_cloud_box_key', mat.boxKey);
+        } catch {}
+
+        renderCloudFiles();
+        updateCloudLimitUi();
+
+        try {
+          const { client, url } = await connectMqttBrokerWithFailover(0);
+          if (state.mode !== 'cloud') {
+            try { client.end(true); } catch {}
+            return;
+          }
+
+          state.cloudSyncClient = client;
+          state.cloudConnected = true;
+
+          client.subscribe(mat.topic, { qos: 0 }, async () => {
+            setConnectionStatus('cloud', 'CLOUD PRIPOJENÝ');
+            dom.diagIceType.textContent = 'CLOUD: Gofile.io';
+            addDiagLog(`Cloudová schránka "${mat.boxKey}" aktívna (${new URL(url).hostname}).`, 'ok');
+            enableTransferControls(true);
+            await publishCloudMessage({
+              type: 'CLOUD_HELLO',
+              sender: state.settings.deviceName,
+              files: state.cloudFiles
+            });
+          });
+
+          client.on('message', async (_topic, payloadBuf) => {
+            try {
+              const str = new TextDecoder().decode(payloadBuf);
+              const msg = await decryptCloudJson(str, state.cloudAesKey);
+              await handleCloudSyncMessage(msg);
+            } catch (err) {
+              console.warn('Cloud sync decode error:', err);
+            }
+          });
+
+          client.on('close', () => {
+            if (state.mode === 'cloud' && state.cloudSyncClient === client) {
+              state.cloudConnected = false;
+              addDiagLog('Cloud synchronizácia sa odpojila, skúšam obnoviť...', 'warn');
+              setTimeout(() => {
+                if (state.mode === 'cloud') connectCloudBox(state.cloudBoxKey);
+              }, 2500);
+            }
+          });
+        } catch (err) {
+          // Aj keby synchronizačný broker vypadol, lokálny upload na upload.gofile.io funguje ďalej
+          state.cloudConnected = true;
+          setConnectionStatus('cloud', 'CLOUD (LOKÁLNY)');
+          enableTransferControls(true);
+          addDiagLog(`Synchronizácia medzi zariadeniami nedostupná (${err.message}), nahrávanie na Gofile funguje.`, 'warn');
+        }
+      }
+
+      async function handleCloudSyncMessage(msg) {
+        if (!msg || typeof msg !== 'object') return;
+
+        if (msg.type === 'CLOUD_HELLO') {
+          if (Array.isArray(msg.files) && msg.files.length > 0) {
+            mergeIncomingCloudFiles(msg.files, false);
+          }
+          if (state.cloudFiles.length > 0) {
+            await publishCloudMessage({
+              type: 'CLOUD_SYNC_STATE',
+              files: state.cloudFiles
+            });
+          }
+        } else if (msg.type === 'CLOUD_SYNC_STATE') {
+          if (Array.isArray(msg.files)) {
+            mergeIncomingCloudFiles(msg.files, false);
+          }
+        } else if (msg.type === 'CLOUD_FILE_ADDED' && msg.file) {
+          const isNew = mergeIncomingCloudFiles([msg.file], true);
+          if (isNew && msg.senderId !== state.settings.deviceName) {
+            showToast(`Nový súbor v cloude: "${msg.file.name}"`, 'success');
+            if (state.cloudAutoOpen && msg.file.downloadPage) {
+              const win = window.open(msg.file.downloadPage, '_blank', 'noopener');
+              if (win) {
+                scheduleCloudAutoDelete(msg.file.id);
+              }
+            }
+          }
+        } else if (msg.type === 'CLOUD_FILE_DELETED' && msg.fileId) {
+          removeCloudFileLocally(msg.fileId, msg.reason || 'Vymazané z cloudu');
+        }
+      }
+
+      function mergeIncomingCloudFiles(incomingList, notifyNew) {
+        let added = false;
+        const existingIds = new Set(state.cloudFiles.map(f => f.id));
+        for (const f of incomingList) {
+          if (!f || !f.id || existingIds.has(f.id)) continue;
+          if (state.cloudFiles.length >= MAX_CLOUD_FILES) break;
+          state.cloudFiles.unshift(f);
+          existingIds.add(f.id);
+          added = true;
+          if (notifyNew) {
+            addDiagLog(`Prijatý odkaz z Gofile: ${f.name}`, 'ok');
+          }
+        }
+        if (added) {
+          saveCloudFilesLocal();
+          renderCloudFiles();
+          updateCloudLimitUi();
+        }
+        return added;
+      }
+
+      function removeCloudFileLocally(fileId, note = '') {
+        const timer = state.cloudDeleteTimers.get(fileId);
+        if (timer) {
+          clearInterval(timer.interval);
+          state.cloudDeleteTimers.delete(fileId);
+        }
+        const idx = state.cloudFiles.findIndex(f => f.id === fileId);
+        if (idx !== -1) {
+          const removed = state.cloudFiles.splice(idx, 1)[0];
+          saveCloudFilesLocal();
+          renderCloudFiles();
+          updateCloudLimitUi();
+          addHistoryEntry({
+            transferId: Date.now(),
+            direction: 'cloud',
+            name: removed.name,
+            size: removed.size || 0
+          }, 'done', note || 'Vymazané z Gofile.io');
+        }
+      }
+
+      function queueCloudUploads(fileList) {
+        const files = Array.from(fileList || []);
+        if (files.length === 0) return;
+
+        const currentUsed = state.cloudFiles.length + state.cloudActiveUploads.size;
+        if (currentUsed >= MAX_CLOUD_FILES) {
+          showToast(`Limit cloudovej databázy (${MAX_CLOUD_FILES} súborov) je plný. Najprv stiahnite a vymažte existujúce súbory.`, 'error');
+          return;
+        }
+
+        const availableSlots = MAX_CLOUD_FILES - currentUsed;
+        const accepted = files.slice(0, availableSlots);
+        if (files.length > availableSlots) {
+          showToast(`Limit je max. ${MAX_CLOUD_FILES} súborov. Pridaných bude len prvých ${availableSlots} súborov.`, 'warn');
+        }
+
+        for (const file of accepted) {
+          if (file.size <= 0) {
+            showToast(`Súbor "${file.name}" je prázdny.`, 'warn');
+            continue;
+          }
+          if (file.size > MAX_FILE_BYTES) {
+            showToast(`Súbor "${file.name}" presahuje limit 2 GB.`, 'error');
+            continue;
+          }
+          uploadFileToGofile(file);
+        }
+      }
+
+      function uploadFileToGofile(file) {
+        const uploadId = state.nextTransferId++;
+        const xhr = new XMLHttpRequest();
+
+        const uploadState = {
+          transferId: uploadId,
+          direction: 'out',
+          name: sanitizeFileName(file.name),
+          size: file.size,
+          bytesConfirmed: 0,
+          speedBps: 0,
+          etaSeconds: Infinity,
+          status: 'transferring',
+          lastSampleTime: performance.now(),
+          lastSampleBytes: 0,
+          xhr
+        };
+
+        state.cloudActiveUploads.set(uploadId, uploadState);
+        renderActiveTransfers();
+        updateCloudLimitUi();
+        addDiagLog(`Nahrávam "${uploadState.name}" na Gofile.io...`);
+
+        const formData = new FormData();
+        formData.append('file', file);
+
+        xhr.upload.onprogress = (ev) => {
+          if (!ev.lengthComputable) return;
+          const now = performance.now();
+          uploadState.bytesConfirmed = ev.loaded;
+          const dt = (now - uploadState.lastSampleTime) / 1000;
+          if (dt >= 0.25) {
+            const delta = ev.loaded - uploadState.lastSampleBytes;
+            const inst = delta / dt;
+            uploadState.speedBps = uploadState.speedBps > 0 ? (uploadState.speedBps * 0.65 + inst * 0.35) : inst;
+            uploadState.lastSampleTime = now;
+            uploadState.lastSampleBytes = ev.loaded;
+          }
+          const rem = ev.total - ev.loaded;
+          uploadState.etaSeconds = uploadState.speedBps > 1024 ? rem / uploadState.speedBps : Infinity;
+          updateTransferDomRow(uploadState);
+        };
+
+        xhr.onload = async () => {
+          state.cloudActiveUploads.delete(uploadId);
+          renderActiveTransfers();
+
+          if (xhr.status < 200 || xhr.status >= 300) {
+            addDiagLog(`Chyba Gofile (${xhr.status}): ${xhr.statusText}`, 'err');
+            showToast(`Nahrávanie "${uploadState.name}" zlyhalo (HTTP ${xhr.status}).`, 'error');
+            updateCloudLimitUi();
+            return;
+          }
+
+          try {
+            const resp = JSON.parse(xhr.responseText);
+            if (!resp || resp.status !== 'ok' || !resp.data) {
+              throw new Error(resp?.status || 'Neočakávaná odpoveď Gofile');
+            }
+
+            const d = resp.data;
+            const fileRecord = {
+              id: d.id || d.fileId || randomHex(8),
+              parentFolder: d.parentFolder || d.folderId || '',
+              guestToken: d.guestToken || d.token || '',
+              name: sanitizeFileName(d.name || file.name),
+              size: Number(d.size) || file.size,
+              downloadPage: d.downloadPage || (d.code ? `https://gofile.io/d/${d.code}` : ''),
+              uploadedAt: new Date().toLocaleTimeString('sk-SK', { hour: '2-digit', minute: '2-digit', second: '2-digit' }),
+              sender: state.settings.deviceName
+            };
+
+            state.cloudFiles.unshift(fileRecord);
+            saveCloudFilesLocal();
+            renderCloudFiles();
+            updateCloudLimitUi();
+
+            addDiagLog(`Súbor "${fileRecord.name}" uložený v Gofile.io.`, 'ok');
+            showToast(`"${fileRecord.name}" nahraný do cloudovej databázy.`, 'success');
+
+            await publishCloudMessage({
+              type: 'CLOUD_FILE_ADDED',
+              senderId: state.settings.deviceName,
+              file: fileRecord
+            });
+          } catch (err) {
+            addDiagLog(`Chyba spracovania odpovede Gofile: ${err.message}`, 'err');
+            showToast(`Chyba Gofile: ${err.message}`, 'error');
+            updateCloudLimitUi();
+          }
+        };
+
+        xhr.onerror = () => {
+          state.cloudActiveUploads.delete(uploadId);
+          renderActiveTransfers();
+          updateCloudLimitUi();
+          addDiagLog(`Sieťová chyba pri nahrávaní "${uploadState.name}" na Gofile.`, 'err');
+          showToast(`Nepodarilo sa pripojiť na https://upload.gofile.io/uploadfile.`, 'error');
+        };
+
+        xhr.onabort = () => {
+          state.cloudActiveUploads.delete(uploadId);
+          renderActiveTransfers();
+          updateCloudLimitUi();
+          addHistoryEntry(uploadState, 'cancelled', 'Nahrávanie do cloudu zrušené');
+        };
+
+        xhr.open('POST', GOFILE_UPLOAD_ENDPOINT, true);
+        xhr.send(formData);
+      }
+
+      function scheduleCloudAutoDelete(fileId) {
+        if (!state.cloudAutoDelete) return;
+        const existing = state.cloudDeleteTimers.get(fileId);
+        if (existing) clearInterval(existing.interval);
+
+        let secondsLeft = 18;
+        const updateLabel = () => {
+          const el = document.getElementById(`cloud-del-countdown-${fileId}`);
+          if (el) el.textContent = `Auto-vymazanie z Gofile za ${secondsLeft}s`;
+        };
+
+        const interval = setInterval(() => {
+          secondsLeft--;
+          if (secondsLeft <= 0) {
+            clearInterval(interval);
+            state.cloudDeleteTimers.delete(fileId);
+            deleteFileFromGofile(fileId, true);
+          } else {
+            updateLabel();
+          }
+        }, 1000);
+
+        state.cloudDeleteTimers.set(fileId, { interval });
+        setTimeout(updateLabel, 50);
+      }
+
+      function cancelCloudAutoDelete(fileId) {
+        const t = state.cloudDeleteTimers.get(fileId);
+        if (t) {
+          clearInterval(t.interval);
+          state.cloudDeleteTimers.delete(fileId);
+        }
+        const el = document.getElementById(`cloud-del-countdown-${fileId}`);
+        if (el) el.textContent = 'Auto-vymazanie pozastavené';
+      }
+
+      async function deleteFileFromGofile(fileId, isAuto = false) {
+        const file = state.cloudFiles.find(f => f.id === fileId);
+        if (!file) return;
+
+        let remoteDeleted = false;
+        if (file.guestToken) {
+          const targetId = file.parentFolder || file.id;
+          try {
+            const res = await fetch(GOFILE_DELETE_ENDPOINT, {
+              method: 'DELETE',
+              headers: {
+                'Content-Type': 'application/json',
+                'Authorization': `Bearer ${file.guestToken}`
+              },
+              body: JSON.stringify({ contentsId: targetId })
+            });
+            const json = await res.json().catch(() => ({}));
+            if (res.ok && json.status === 'ok') {
+              remoteDeleted = true;
+            }
+          } catch (err) {
+            console.warn('Gofile DELETE request error:', err);
+          }
+        }
+
+        const note = remoteDeleted
+          ? (isAuto ? 'Stiahnuté a vymazané z Gofile.io' : 'Manuálne vymazané z Gofile.io')
+          : 'Odstránené zo schránky';
+
+        removeCloudFileLocally(fileId, note);
+        addDiagLog(`Súbor "${file.name}" vymazaný (${remoteDeleted ? 'aj na Gofile.io' : 'lokálne'}).`, 'ok');
+        showToast(`Súbor "${file.name}" bol vymazaný. Môžete nahrať ďalší.`, 'info');
+
+        await publishCloudMessage({
+          type: 'CLOUD_FILE_DELETED',
+          fileId,
+          reason: note
+        });
+      }
+
+      function updateCloudLimitUi() {
+        const used = state.cloudFiles.length + state.cloudActiveUploads.size;
+        const pct = Math.min(100, (used / MAX_CLOUD_FILES) * 100);
+        dom.cloudCountText.textContent = `${used} / ${MAX_CLOUD_FILES} súborov`;
+        dom.cloudCountBar.style.width = `${pct.toFixed(0)}%`;
+      }
+
+      function renderCloudFiles() {
+        dom.cloudFilesList.innerHTML = '';
+        if (state.cloudFiles.length === 0) {
+          const empty = document.createElement('div');
+          empty.className = 'empty-state';
+          empty.textContent = 'V cloudovej databáze zatiaľ nie sú žiadne súbory. Nahrajte súbor z mobilu alebo PC (max. 10).';
+          dom.cloudFilesList.appendChild(empty);
+          return;
+        }
+
+        for (const f of state.cloudFiles) {
+          const card = document.createElement('div');
+          card.className = 'cloud-item';
+
+          const top = document.createElement('div');
+          top.className = 'cloud-item-top';
+
+          const info = document.createElement('div');
+          info.className = 'transfer-file-info';
+
+          const badge = document.createElement('span');
+          badge.className = 'dir-badge cloud';
+          badge.textContent = 'GOFILE.IO';
+
+          const textWrap = document.createElement('div');
+          textWrap.style.minWidth = '0';
+
+          const nameEl = document.createElement('div');
+          nameEl.className = 'file-name';
+          nameEl.textContent = f.name;
+
+          const metaEl = document.createElement('div');
+          metaEl.className = 'file-size';
+          metaEl.textContent = `${formatBytes(f.size)} • Od: ${f.sender || 'Zariadenie'} (${f.uploadedAt || ''})`;
+
+          textWrap.appendChild(nameEl);
+          textWrap.appendChild(metaEl);
+          info.appendChild(badge);
+          info.appendChild(textWrap);
+
+          const actions = document.createElement('div');
+          actions.className = 'cloud-item-actions';
+
+          if (f.downloadPage) {
+            const dlBtn = document.createElement('a');
+            dlBtn.href = f.downloadPage;
+            dlBtn.target = '_blank';
+            dlBtn.rel = 'noopener noreferrer';
+            dlBtn.className = 'btn btn-cyan btn-sm';
+            dlBtn.textContent = 'Stiahnuť súbor';
+            dlBtn.addEventListener('click', () => {
+              if (state.cloudAutoDelete) {
+                scheduleCloudAutoDelete(f.id);
+              }
+            });
+            actions.appendChild(dlBtn);
+          }
+
+          const delBtn = document.createElement('button');
+          delBtn.type = 'button';
+          delBtn.className = 'btn btn-danger btn-sm';
+          delBtn.textContent = 'Vymazať z cloudu';
+          delBtn.addEventListener('click', () => deleteFileFromGofile(f.id, false));
+          actions.appendChild(delBtn);
+
+          top.appendChild(info);
+          top.appendChild(actions);
+
+          const footer = document.createElement('div');
+          footer.className = 'transfer-stats';
+          const statusSpan = document.createElement('span');
+          statusSpan.id = `cloud-del-countdown-${f.id}`;
+          statusSpan.textContent = 'Pripravené na stiahnutie do PC';
+
+          const pauseBtn = document.createElement('button');
+          pauseBtn.type = 'button';
+          pauseBtn.className = 'btn btn-xs';
+          pauseBtn.textContent = 'Pozastaviť auto-mazanie';
+          pauseBtn.addEventListener('click', () => cancelCloudAutoDelete(f.id));
+
+          footer.appendChild(statusSpan);
+          footer.appendChild(pauseBtn);
+
+          card.appendChild(top);
+          card.appendChild(footer);
+          dom.cloudFilesList.appendChild(card);
+        }
+      }
+
+      /* ==========================================================================
+       * ICE / STUN / TURN KONFIGURÁCIA A STABILNÉ MONITOROVANIE (P2P)
        * ========================================================================== */
       function buildIceServers() {
         const servers = [
@@ -1385,7 +2122,7 @@
                     handleUnexpectedDisconnect('WebRTC spojenie vypršalo (sieť sa neobnovila).');
                   } else {
                     setConnectionStatus('error', 'SPOJENIE VYPRŠALO');
-                    addDiagLog('ICE sa neobnovilo – pravdepodobne prísny NAT bez TURN servera.', 'err');
+                    addDiagLog('ICE sa neobnovilo – skúste rovnakú Wi-Fi alebo Cloudovú databázu Gofile.io.', 'err');
                   }
                 }
               }, ICE_DISCONNECT_GRACE_MS);
@@ -1399,8 +2136,8 @@
             addDiagLog('WebRTC ICE stav: failed', 'err');
             if (!state.authenticated) {
               setConnectionStatus('error', 'SIEŤ BLOKUJE P2P');
-              addDiagLog('Tip: Použite rovnakú Wi-Fi / hotspot alebo zadajte TURN server v Nastaveniach.', 'warn');
-              showToast('Sieť zablokovala priame P2P spojenie (symetrický NAT). Pripojte obe zariadenia na rovnakú Wi-Fi / hotspot alebo nastavte TURN server.', 'error');
+              addDiagLog('Tip: Použite rovnakú Wi-Fi / hotspot alebo prepnite hore na CLOUDOVÁ DATABÁZA.', 'warn');
+              showToast('Sieť zablokovala priame P2P spojenie. Prepínajte na CLOUDOVÁ DATABÁZA alebo použite rovnakú Wi-Fi.', 'error');
             } else {
               handleUnexpectedDisconnect('WebRTC spojenie bolo prerušené.');
             }
@@ -1562,7 +2299,7 @@
         stopWssSignaling();
         try {
           const { client, url } = await connectMqttBrokerWithFailover(0);
-          if (state.roomPeerId !== peerId || !state.isHost || state.authenticated) {
+          if (state.roomPeerId !== peerId || !state.isHost || state.authenticated || state.mode === 'cloud') {
             try { client.end(true); } catch {}
             return false;
           }
@@ -1657,8 +2394,7 @@
       }
 
       async function connectViaWssClient(peerId) {
-        if (state.authenticated || state.roomPeerId !== peerId || state.isHost) return;
-        // Pred prepnutím na WSS čisto ukončíme predošlý PeerJS pokus, aby sa dva RTCPeerConnection nebili
+        if (state.authenticated || state.roomPeerId !== peerId || state.isHost || state.mode === 'cloud') return;
         if (state.conn && !(state.conn instanceof WssDataConnection)) {
           try { state.conn.close(); } catch {}
           state.conn = null;
@@ -1764,7 +2500,7 @@
       }
 
       /* ==========================================================================
-       * PEERJS + AUTOMATICKÉ PREPÍNANIE SIGNALIZÁCIE
+       * PEERJS + AUTOMATICKÉ PREPÍNANIE SIGNALIZÁCIE (P2P)
        * ========================================================================== */
       function createPeerInstance(peerId = undefined) {
         return new Peer(peerId, {
@@ -1950,13 +2686,13 @@
 
           clearTimeout(state.connectionWatchdog);
           state.connectionWatchdog = setTimeout(() => {
-            if (!state.authenticated && state.roomPeerId === material.peerId) {
+            if (!state.authenticated && state.roomPeerId === material.peerId && state.mode !== 'cloud') {
               const found = Array.from(state.iceCandidatesFound);
               const hasRelay = found.includes('relay');
               setConnectionStatus('error', 'ČASOVÝ LIMIT SPOJENIA');
               if (!hasRelay) {
-                addDiagLog('Vypršal čas na P2P spojenie (bez TURN relay). Skúste rovnakú Wi-Fi alebo hotspot.', 'err');
-                showToast('Spojenie sa nepodarilo nadviazať. Skontrolujte, či sú obe zariadenia na rovnakej Wi-Fi alebo zadajte TURN server v Nastaveniach.', 'error');
+                addDiagLog('Vypršal čas na P2P spojenie. Skúste rovnakú Wi-Fi alebo CLOUDOVÚ DATABÁZU.', 'err');
+                showToast('Spojenie sa nepodarilo nadviazať. Vyskúšajte režim CLOUDOVÁ DATABÁZA (Gofile.io) alebo rovnakú Wi-Fi.', 'error');
               } else {
                 addDiagLog('Vypršal časový limit spojenia.', 'err');
                 showToast('Časový limit spojenia vypršal. Obnovte kód a skúste znova.', 'error');
@@ -2216,7 +2952,6 @@
 
       function onConnectionAuthenticated() {
         stopWssSignaling();
-        // Ak sa spojilo cez WSS, upraceme prípadný nepoužitý PeerJS objekt
         if (state.conn instanceof WssDataConnection) {
           destroyPeerTransportSafely();
         } else if (state.wssActivePeerConn) {
@@ -2242,6 +2977,19 @@
 
       function enableTransferControls(enabled) {
         dom.btnSelectFiles.disabled = !enabled;
+        if (state.mode === 'cloud') {
+          dom.dropzone.classList.add('cloud-zone');
+          if (enabled) {
+            dom.dropzone.classList.remove('disabled');
+            dom.dropzoneTitle.textContent = 'Nahrajte súbory do cloudovej databázy Gofile.io';
+            dom.dropzoneSubtitle.textContent = 'Bez QR kódu. Max. 10 súborov, po stiahnutí v PC sa súbor automaticky vymaže.';
+          } else {
+            dom.dropzone.classList.add('disabled');
+          }
+          return;
+        }
+
+        dom.dropzone.classList.remove('cloud-zone');
         if (enabled) {
           dom.dropzone.classList.remove('disabled');
           dom.dropzoneTitle.textContent = 'Pretiahnite súbory sem alebo kliknite pre výber';
@@ -2414,7 +3162,7 @@
       }
 
       /* ==========================================================================
-       * PRENOS SÚBOROV (ODOSIELANIE PO BLOKOCH SO SPÄTNÝM TLAKOM)
+       * PRENOS SÚBOROV (P2P WEBRTC PO BLOKOCH SO SPÄTNÝM TLAKOM)
        * ========================================================================== */
       function getSafeChunkSize() {
         const configured = Number(state.settings.chunkSize) || 61440;
@@ -2423,6 +3171,14 @@
           return Math.min(configured, maxSctp - 512);
         }
         return configured;
+      }
+
+      function handleSelectedFiles(fileList) {
+        if (state.mode === 'cloud') {
+          queueCloudUploads(fileList);
+        } else {
+          queueFilesForSending(fileList);
+        }
       }
 
       function queueFilesForSending(fileList) {
@@ -2856,6 +3612,12 @@
       }
 
       async function cancelTransfer(transferId) {
+        const cloudUpload = state.cloudActiveUploads.get(transferId);
+        if (cloudUpload && cloudUpload.xhr) {
+          cloudUpload.xhr.abort();
+          return;
+        }
+
         if (state.activeOutgoing && state.activeOutgoing.transferId === transferId) {
           state.activeOutgoing.cancelled = true;
           if (state.activeOutgoing.rejectAck) state.activeOutgoing.rejectAck(new Error('CANCELLED_BY_USER'));
@@ -2901,6 +3663,7 @@
        * ========================================================================== */
       function getAllActiveTransfers() {
         const list = [];
+        for (const item of state.cloudActiveUploads.values()) list.push(item);
         if (state.activeOutgoing) list.push(state.activeOutgoing);
         for (const item of state.outgoingQueue) list.push(item);
         for (const item of state.incomingTransfers.values()) list.push(item);
@@ -2931,8 +3694,8 @@
           info.className = 'transfer-file-info';
 
           const badge = document.createElement('span');
-          badge.className = `dir-badge ${t.direction}`;
-          badge.textContent = t.direction === 'out' ? 'ODOSLANIE' : 'PRÍJEM';
+          badge.className = `dir-badge ${t.xhr ? 'cloud' : t.direction}`;
+          badge.textContent = t.xhr ? 'UPLOAD CLOUD' : (t.direction === 'out' ? 'ODOSLANIE' : 'PRÍJEM');
 
           const textWrap = document.createElement('div');
           textWrap.style.minWidth = '0';
@@ -2962,7 +3725,7 @@
           const track = document.createElement('div');
           track.className = 'progress-track';
           const fill = document.createElement('div');
-          fill.className = 'progress-fill';
+          fill.className = `progress-fill ${t.xhr ? 'cloud' : ''}`;
           fill.id = `transfer-fill-${t.transferId}`;
           track.appendChild(fill);
 
@@ -3035,7 +3798,9 @@
 
           const badge = document.createElement('span');
           badge.className = `dir-badge ${item.direction}`;
-          badge.textContent = item.direction === 'out' ? 'ODOSLANÉ' : 'PRIJATÉ';
+          badge.textContent = item.direction === 'cloud'
+            ? 'CLOUD'
+            : (item.direction === 'out' ? 'ODOSLANÉ' : 'PRIJATÉ');
 
           const info = document.createElement('div');
           info.style.minWidth = '0';
@@ -3163,6 +3928,7 @@
       }
 
       async function handleUnexpectedDisconnect(reasonMessage) {
+        if (state.mode === 'cloud') return;
         if (!state.peer && !state.conn && !state.wssClient) return;
         state.intentionalDisconnect = true;
         showToast(reasonMessage, 'warn');
@@ -3190,9 +3956,35 @@
        * PREPÍNANIE REŽIMOV A NASTAVENIA
        * ========================================================================== */
       function switchMode(newMode) {
+        const prevMode = state.mode;
         state.mode = newMode;
         dom.btnModeSend.classList.toggle('active', newMode === 'send');
         dom.btnModeReceive.classList.toggle('active', newMode === 'receive');
+        dom.btnModeCloud.classList.toggle('active', newMode === 'cloud');
+
+        if (newMode === 'cloud') {
+          // Vypneme P2P ak neprebieha a prepneme na Cloudovú databázu bez QR kódu
+          if (!state.authenticated) {
+            cleanupConnectionOnly();
+          }
+          stopQrScanner();
+          dom.p2pSidebarBlock.classList.add('hidden');
+          dom.cloudSidebarBlock.classList.remove('hidden');
+          dom.cloudFilesSection.classList.remove('hidden');
+          dom.transferPanelHeading.textContent = 'Cloudový prenos (Gofile.io • max 10 súborov)';
+          connectCloudBox(state.cloudBoxKey);
+          return;
+        }
+
+        // Prechod späť z Cloudu do P2P (QR kód režim)
+        if (prevMode === 'cloud') {
+          stopCloudSync();
+        }
+        dom.cloudSidebarBlock.classList.add('hidden');
+        dom.p2pSidebarBlock.classList.remove('hidden');
+        dom.cloudFilesSection.classList.add('hidden');
+        dom.transferPanelHeading.textContent = 'Panel prenášaných súborov (P2P WebRTC)';
+        enableTransferControls(state.authenticated);
 
         if (!state.authenticated) {
           if (newMode === 'send') {
@@ -3256,13 +4048,16 @@
         dom.settingsModal.classList.remove('open');
         showToast('Nastavenia boli uložené.', 'success');
 
-        if (prevSigMode !== state.settings.signalingMode && !state.authenticated && state.pairTab === 'host') {
+        if (state.mode !== 'cloud' && prevSigMode !== state.settings.signalingMode && !state.authenticated && state.pairTab === 'host') {
           startHostRoom();
         }
       }
 
       function loadSavedSettings() {
         try {
+          const savedBox = localStorage.getItem('gt_cloud_box_key');
+          if (savedBox) state.cloudBoxKey = savedBox;
+
           const raw = localStorage.getItem('groove_transfer_prefs');
           if (!raw) return;
           const parsed = JSON.parse(raw);
@@ -3283,6 +4078,7 @@
       function initEventListeners() {
         dom.btnModeSend.addEventListener('click', () => switchMode('send'));
         dom.btnModeReceive.addEventListener('click', () => switchMode('receive'));
+        dom.btnModeCloud.addEventListener('click', () => switchMode('cloud'));
 
         dom.tabHost.addEventListener('click', () => switchPairTab('host'));
         dom.tabJoin.addEventListener('click', () => switchPairTab('join'));
@@ -3333,6 +4129,21 @@
           connectWithCode(dom.inputPairingCode.value);
         });
 
+        dom.btnConnectCloud.addEventListener('click', () => connectCloudBox(dom.inputCloudBoxKey.value));
+        dom.inputCloudBoxKey.addEventListener('keydown', (e) => {
+          if (e.key === 'Enter') connectCloudBox(dom.inputCloudBoxKey.value);
+        });
+        dom.cloudAutoDelete.addEventListener('change', (e) => {
+          state.cloudAutoDelete = e.target.checked;
+        });
+        dom.cloudAutoOpen.addEventListener('change', (e) => {
+          state.cloudAutoOpen = e.target.checked;
+        });
+        dom.btnCloudSync.addEventListener('click', async () => {
+          await publishCloudMessage({ type: 'CLOUD_HELLO', sender: state.settings.deviceName, files: state.cloudFiles });
+          showToast('Zoznam cloudovej databázy obnovený.', 'info');
+        });
+
         dom.btnToggleScanner.addEventListener('click', toggleQrScanner);
         dom.qrImageFileInput.addEventListener('change', (e) => {
           if (e.target.files && e.target.files[0]) scanQrFromFile(e.target.files[0]);
@@ -3340,16 +4151,18 @@
 
         dom.btnDisconnect.addEventListener('click', userDisconnect);
 
+        const isUploadReady = () => state.mode === 'cloud' || state.authenticated;
+
         dom.btnSelectFiles.addEventListener('click', () => {
-          if (state.authenticated) dom.fileInput.click();
+          if (isUploadReady()) dom.fileInput.click();
         });
 
         dom.dropzone.addEventListener('click', () => {
-          if (state.authenticated) dom.fileInput.click();
+          if (isUploadReady()) dom.fileInput.click();
         });
 
         dom.dropzone.addEventListener('keydown', (e) => {
-          if ((e.key === 'Enter' || e.key === ' ') && state.authenticated) {
+          if ((e.key === 'Enter' || e.key === ' ') && isUploadReady()) {
             e.preventDefault();
             dom.fileInput.click();
           }
@@ -3357,14 +4170,14 @@
 
         dom.fileInput.addEventListener('change', (e) => {
           if (e.target.files && e.target.files.length > 0) {
-            queueFilesForSending(e.target.files);
+            handleSelectedFiles(e.target.files);
             e.target.value = '';
           }
         });
 
         dom.dropzone.addEventListener('dragover', (e) => {
           e.preventDefault();
-          if (state.authenticated) dom.dropzone.classList.add('dragover');
+          if (isUploadReady()) dom.dropzone.classList.add('dragover');
         });
 
         dom.dropzone.addEventListener('dragleave', () => dom.dropzone.classList.remove('dragover'));
@@ -3372,8 +4185,8 @@
         dom.dropzone.addEventListener('drop', (e) => {
           e.preventDefault();
           dom.dropzone.classList.remove('dragover');
-          if (state.authenticated && e.dataTransfer && e.dataTransfer.files.length > 0) {
-            queueFilesForSending(e.dataTransfer.files);
+          if (isUploadReady() && e.dataTransfer && e.dataTransfer.files.length > 0) {
+            handleSelectedFiles(e.dataTransfer.files);
           }
         });
 
@@ -3400,7 +4213,7 @@
         dom.btnTestNetwork.addEventListener('click', runNetworkIceTest);
 
         document.addEventListener('visibilitychange', () => {
-          if (document.visibilityState === 'visible' && !state.authenticated && state.isHost && !state.intentionalDisconnect) {
+          if (document.visibilityState === 'visible' && state.mode !== 'cloud' && !state.authenticated && state.isHost && !state.intentionalDisconnect) {
             if (state.peer && state.peer.disconnected && !state.peer.destroyed) {
               try { state.peer.reconnect(); } catch {}
             }
@@ -3411,7 +4224,7 @@
         });
 
         window.addEventListener('beforeunload', (e) => {
-          if (state.activeOutgoing || state.incomingTransfers.size > 0) {
+          if (state.activeOutgoing || state.incomingTransfers.size > 0 || state.cloudActiveUploads.size > 0) {
             e.preventDefault();
             e.returnValue = '';
           }
@@ -3422,6 +4235,7 @@
             try { state.conn.send({ __gtAuth: true, type: 'ERROR', code: 'BYE', message: 'Peer closed' }); } catch {}
           }
           cleanupConnectionOnly();
+          stopCloudSync();
         });
       }
 
@@ -3433,6 +4247,7 @@
         loadSavedSettings();
         initEventListeners();
         updateSessionUsageUi();
+        dom.inputCloudBoxKey.value = state.cloudBoxKey;
 
         let attempts = 0;
         const waitForDeps = setInterval(() => {
