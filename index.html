@@ -11,24 +11,24 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
 
-  <!-- Overené produkčné knižnice cez CDN (PeerJS 1.5.5, QRCode.js 1.0.0, html5-qrcode 2.3.9) -->
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/peerjs/1.5.5/peerjs.min.js" defer></script>
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js" defer></script>
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/html5-qrcode/2.3.9/html5-qrcode.min.js" defer></script>
+  <!-- Primárne CDN s automatickým záložným prepnutím na cdnjs -->
+  <script src="https://cdn.jsdelivr.net/npm/peerjs@1.5.5/dist/peerjs.min.js"
+          onerror="var s=document.createElement('script');s.src='https://cdnjs.cloudflare.com/ajax/libs/peerjs/1.5.5/peerjs.min.js';document.head.appendChild(s);"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"
+          onerror="var s=document.createElement('script');s.src='https://cdn.jsdelivr.net/npm/qrcodejs@1.0.0/qrcode.min.js';document.head.appendChild(s);"></script>
+  <script src="https://cdn.jsdelivr.net/npm/html5-qrcode@2.3.8/html5-qrcode.min.js"
+          onerror="var s=document.createElement('script');s.src='https://cdnjs.cloudflare.com/ajax/libs/html5-qrcode/2.3.8/html5-qrcode.min.js';document.head.appendChild(s);"></script>
 
   <style>
     :root {
       --bg-base: #05040a;
-      --bg-deep-purple: #120924;
-      --bg-deep-blue: #09132c;
-      --panel-bg: rgba(16, 12, 32, 0.72);
-      --panel-bg-strong: rgba(20, 15, 40, 0.88);
-      --panel-border: rgba(168, 85, 247, 0.24);
-      --panel-border-hover: rgba(192, 132, 252, 0.55);
+      --panel-bg: rgba(16, 12, 32, 0.76);
+      --panel-bg-strong: rgba(20, 15, 40, 0.92);
+      --panel-border: rgba(168, 85, 247, 0.25);
+      --panel-border-hover: rgba(192, 132, 252, 0.58);
       --neon-purple: #a855f7;
       --neon-magenta: #d946ef;
       --neon-indigo: #6366f1;
-      --neon-cyan: #22d3ee;
       --success: #10b981;
       --warning: #f59e0b;
       --danger: #ef4444;
@@ -38,8 +38,8 @@
       --radius-lg: 20px;
       --radius-md: 14px;
       --radius-sm: 10px;
-      --shadow-neon: 0 0 32px rgba(168, 85, 247, 0.22);
-      --transition: all 0.24s cubic-bezier(0.22, 1, 0.36, 1);
+      --shadow-neon: 0 0 32px rgba(168, 85, 247, 0.24);
+      --transition: all 0.22s cubic-bezier(0.22, 1, 0.36, 1);
     }
 
     *, *::before, *::after {
@@ -58,7 +58,6 @@
       overflow-x: hidden;
     }
 
-    /* Dynamické pozadie s fialovými a tmavomodrými žiarami */
     .ambient-bg {
       position: fixed;
       inset: 0;
@@ -86,7 +85,7 @@
     .app-shell {
       position: relative;
       z-index: 1;
-      max-width: 1220px;
+      max-width: 1240px;
       margin: 0 auto;
       padding: 20px 18px 48px;
       display: flex;
@@ -94,7 +93,6 @@
       gap: 20px;
     }
 
-    /* Sklenené panely */
     .glass-panel {
       background: var(--panel-bg);
       backdrop-filter: blur(18px);
@@ -105,7 +103,6 @@
       transition: var(--transition);
     }
 
-    /* Hlavička */
     .topbar {
       display: flex;
       align-items: center;
@@ -164,7 +161,6 @@
       flex-wrap: wrap;
     }
 
-    /* Stav pripojenia */
     .status-pill {
       display: inline-flex;
       align-items: center;
@@ -184,30 +180,20 @@
       height: 9px;
       border-radius: 50%;
       background: var(--text-muted);
-      box-shadow: 0 0 0 0 rgba(168, 85, 247, 0);
     }
 
     .status-pill[data-state="disconnected"] .status-dot { background: #71717a; }
     .status-pill[data-state="waiting"] { border-color: rgba(168, 85, 247, 0.45); color: #e9d5ff; }
-    .status-pill[data-state="waiting"] .status-dot {
-      background: var(--neon-purple);
-      animation: pulse-purple 1.6s infinite;
-    }
+    .status-pill[data-state="waiting"] .status-dot { background: var(--neon-purple); animation: pulse-purple 1.6s infinite; }
     .status-pill[data-state="connecting"] { border-color: rgba(245, 158, 11, 0.5); color: #fde68a; }
-    .status-pill[data-state="connecting"] .status-dot {
-      background: var(--warning);
-      animation: pulse-amber 1.1s infinite;
-    }
+    .status-pill[data-state="connecting"] .status-dot { background: var(--warning); animation: pulse-amber 1.1s infinite; }
     .status-pill[data-state="connected"] {
       border-color: rgba(16, 185, 129, 0.55);
       background: rgba(6, 78, 59, 0.35);
       color: #6ee7b7;
       box-shadow: 0 0 20px rgba(16, 185, 129, 0.2);
     }
-    .status-pill[data-state="connected"] .status-dot {
-      background: var(--success);
-      box-shadow: 0 0 10px var(--success);
-    }
+    .status-pill[data-state="connected"] .status-dot { background: var(--success); box-shadow: 0 0 10px var(--success); }
     .status-pill[data-state="error"] { border-color: rgba(239, 68, 68, 0.55); color: #fca5a5; }
     .status-pill[data-state="error"] .status-dot { background: var(--danger); }
 
@@ -223,7 +209,6 @@
       100% { box-shadow: 0 0 0 0 rgba(245, 158, 11, 0); }
     }
 
-    /* Tlačidlá */
     .btn {
       display: inline-flex;
       align-items: center;
@@ -249,20 +234,8 @@
       transform: translateY(-1px);
     }
 
-    .btn:active:not(:disabled) {
-      transform: translateY(0);
-    }
-
-    .btn:disabled {
-      opacity: 0.45;
-      cursor: not-allowed;
-    }
-
-    .btn svg {
-      width: 18px;
-      height: 18px;
-      flex-shrink: 0;
-    }
+    .btn:disabled { opacity: 0.45; cursor: not-allowed; }
+    .btn svg { width: 18px; height: 18px; flex-shrink: 0; }
 
     .btn-primary {
       background: linear-gradient(135deg, #7c3aed 0%, #a855f7 55%, #c026d3 100%);
@@ -281,11 +254,6 @@
       box-shadow: 0 4px 20px rgba(59, 130, 246, 0.3);
     }
 
-    .btn-blue:hover:not(:disabled) {
-      background: linear-gradient(135deg, #2563eb 0%, #6366f1 100%);
-      box-shadow: 0 6px 26px rgba(99, 102, 241, 0.45);
-    }
-
     .btn-danger {
       background: rgba(239, 68, 68, 0.14);
       border-color: rgba(239, 68, 68, 0.42);
@@ -298,13 +266,8 @@
       color: #ffffff;
     }
 
-    .btn-sm {
-      padding: 7px 12px;
-      font-size: 0.78rem;
-      border-radius: 8px;
-    }
+    .btn-sm { padding: 7px 12px; font-size: 0.78rem; border-radius: 8px; }
 
-    /* Upozornenie pre HTTPS */
     .security-banner {
       display: none;
       padding: 12px 18px;
@@ -312,14 +275,13 @@
       background: rgba(245, 158, 11, 0.14);
       border: 1px solid rgba(245, 158, 11, 0.45);
       color: #fde68a;
-      font-size: 0.85rem;
+      font-size: 0.84rem;
       align-items: center;
       gap: 10px;
     }
 
     .security-banner.visible { display: flex; }
 
-    /* Hlavné akčné karty: ODOSIELAŤ / PRIJÍMAŤ */
     .mode-selector {
       display: grid;
       grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -329,7 +291,7 @@
     .mode-card {
       position: relative;
       overflow: hidden;
-      padding: 24px 22px;
+      padding: 22px 20px;
       border-radius: var(--radius-lg);
       border: 1px solid var(--panel-border);
       background: linear-gradient(145deg, rgba(22, 13, 44, 0.82) 0%, rgba(10, 16, 40, 0.82) 100%);
@@ -338,18 +300,9 @@
       color: var(--text-primary);
       display: flex;
       align-items: center;
-      gap: 18px;
+      gap: 16px;
       transition: var(--transition);
       font-family: inherit;
-    }
-
-    .mode-card::after {
-      content: '';
-      position: absolute;
-      inset: 0;
-      background: radial-gradient(circle at top right, rgba(168, 85, 247, 0.18), transparent 60%);
-      opacity: 0;
-      transition: var(--transition);
     }
 
     .mode-card:hover {
@@ -358,25 +311,18 @@
       box-shadow: var(--shadow-neon);
     }
 
-    .mode-card:hover::after,
-    .mode-card.active::after {
-      opacity: 1;
-    }
-
     .mode-card.active {
       border-color: var(--neon-magenta);
       box-shadow: 0 0 34px rgba(192, 38, 211, 0.28), inset 0 0 0 1px rgba(217, 70, 239, 0.35);
     }
 
     .mode-icon {
-      width: 56px;
-      height: 56px;
+      width: 54px;
+      height: 54px;
       border-radius: 16px;
       display: grid;
       place-items: center;
       flex-shrink: 0;
-      position: relative;
-      z-index: 1;
     }
 
     .mode-icon.send {
@@ -391,32 +337,13 @@
       color: #60a5fa;
     }
 
-    .mode-icon svg {
-      width: 28px;
-      height: 28px;
-    }
+    .mode-icon svg { width: 26px; height: 26px; }
+    .mode-info h2 { font-size: 1.05rem; font-weight: 800; letter-spacing: 0.04em; }
+    .mode-info p { font-size: 0.82rem; color: var(--text-secondary); margin-top: 3px; }
 
-    .mode-info {
-      position: relative;
-      z-index: 1;
-    }
-
-    .mode-info h2 {
-      font-size: 1.08rem;
-      font-weight: 800;
-      letter-spacing: 0.04em;
-    }
-
-    .mode-info p {
-      font-size: 0.84rem;
-      color: var(--text-secondary);
-      margin-top: 4px;
-    }
-
-    /* Hlavný pracovný priestor */
     .workspace-grid {
       display: grid;
-      grid-template-columns: 390px minmax(0, 1fr);
+      grid-template-columns: 400px minmax(0, 1fr);
       gap: 20px;
       align-items: start;
     }
@@ -425,7 +352,7 @@
       padding: 22px;
       display: flex;
       flex-direction: column;
-      gap: 18px;
+      gap: 16px;
     }
 
     .section-header {
@@ -440,20 +367,15 @@
       display: flex;
       align-items: center;
       gap: 10px;
-      font-size: 0.96rem;
+      font-size: 0.94rem;
       font-weight: 700;
       letter-spacing: 0.03em;
       text-transform: uppercase;
       color: #e9d5ff;
     }
 
-    .section-title svg {
-      width: 19px;
-      height: 19px;
-      color: var(--neon-purple);
-    }
+    .section-title svg { width: 19px; height: 19px; color: var(--neon-purple); }
 
-    /* Prepínač párovania */
     .pair-tabs {
       display: grid;
       grid-template-columns: 1fr 1fr;
@@ -483,7 +405,6 @@
       box-shadow: 0 2px 12px rgba(168, 85, 247, 0.3);
     }
 
-    /* QR kód box */
     .qr-card {
       display: flex;
       flex-direction: column;
@@ -514,21 +435,8 @@
       font-weight: 600;
     }
 
-    .code-display {
-      width: 100%;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      gap: 8px;
-    }
-
-    .code-label {
-      font-size: 0.74rem;
-      text-transform: uppercase;
-      letter-spacing: 0.14em;
-      color: var(--text-secondary);
-      font-weight: 700;
-    }
+    .code-display { width: 100%; display: flex; flex-direction: column; align-items: center; gap: 8px; }
+    .code-label { font-size: 0.74rem; text-transform: uppercase; letter-spacing: 0.14em; color: var(--text-secondary); font-weight: 700; }
 
     .pairing-code-box {
       width: 100%;
@@ -551,31 +459,10 @@
       text-shadow: 0 0 12px rgba(217, 70, 239, 0.45);
     }
 
-    /* Zadanie kódu a QR skener */
-    .join-card {
-      display: flex;
-      flex-direction: column;
-      gap: 14px;
-    }
-
-    .input-group {
-      display: flex;
-      flex-direction: column;
-      gap: 7px;
-    }
-
-    .input-group label {
-      font-size: 0.78rem;
-      font-weight: 600;
-      color: var(--text-secondary);
-      text-transform: uppercase;
-      letter-spacing: 0.08em;
-    }
-
-    .code-input-row {
-      display: flex;
-      gap: 8px;
-    }
+    .join-card { display: flex; flex-direction: column; gap: 14px; }
+    .input-group { display: flex; flex-direction: column; gap: 7px; }
+    .input-group label { font-size: 0.78rem; font-weight: 600; color: var(--text-secondary); text-transform: uppercase; letter-spacing: 0.08em; }
+    .code-input-row { display: flex; gap: 8px; }
 
     .text-input {
       width: 100%;
@@ -590,36 +477,51 @@
       transition: var(--transition);
     }
 
-    .text-input:focus {
-      border-color: var(--neon-magenta);
-      box-shadow: 0 0 0 3px rgba(192, 38, 211, 0.2);
+    .text-input:focus { border-color: var(--neon-magenta); box-shadow: 0 0 0 3px rgba(192, 38, 211, 0.2); }
+    .text-input.mono { font-family: 'JetBrains Mono', monospace; font-size: 1.08rem; font-weight: 700; letter-spacing: 0.12em; text-transform: uppercase; }
+
+    .scanner-box { border-radius: 14px; overflow: hidden; border: 1px solid rgba(168, 85, 247, 0.35); background: #040308; display: none; }
+    .scanner-box.active { display: block; }
+    #qr-reader { width: 100%; }
+
+    /* Živá diagnostika pripojenia */
+    .diag-box {
+      padding: 12px 14px;
+      border-radius: 12px;
+      background: rgba(5, 4, 14, 0.75);
+      border: 1px solid rgba(168, 85, 247, 0.2);
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
     }
 
-    .text-input.mono {
-      font-family: 'JetBrains Mono', monospace;
-      font-size: 1.08rem;
-      font-weight: 700;
-      letter-spacing: 0.12em;
+    .diag-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.72rem;
       text-transform: uppercase;
+      letter-spacing: 0.1em;
+      color: var(--text-secondary);
+      font-weight: 700;
     }
 
-    .scanner-box {
-      border-radius: 14px;
-      overflow: hidden;
-      border: 1px solid rgba(168, 85, 247, 0.35);
-      background: #040308;
-      display: none;
+    .diag-log {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.72rem;
+      line-height: 1.45;
+      color: #cbd5e1;
+      max-height: 112px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
     }
 
-    .scanner-box.active {
-      display: block;
-    }
+    .diag-line.ok { color: #6ee7b7; }
+    .diag-line.warn { color: #fde68a; }
+    .diag-line.err { color: #fca5a5; }
 
-    #qr-reader {
-      width: 100%;
-    }
-
-    /* Karta pripojeného zariadenia */
     .connected-peer-card {
       display: none;
       flex-direction: column;
@@ -630,37 +532,16 @@
       border: 1px solid rgba(16, 185, 129, 0.42);
     }
 
-    .connected-peer-card.visible {
-      display: flex;
-    }
-
-    .peer-meta {
-      display: flex;
-      align-items: center;
-      gap: 12px;
-    }
-
+    .connected-peer-card.visible { display: flex; }
+    .peer-meta { display: flex; align-items: center; gap: 12px; }
     .peer-avatar {
-      width: 44px;
-      height: 44px;
-      border-radius: 12px;
+      width: 44px; height: 44px; border-radius: 12px;
       background: rgba(16, 185, 129, 0.2);
       border: 1px solid rgba(16, 185, 129, 0.5);
-      display: grid;
-      place-items: center;
-      color: #34d399;
-      flex-shrink: 0;
+      display: grid; place-items: center; color: #34d399; flex-shrink: 0;
     }
-
-    .peer-details h3 {
-      font-size: 0.96rem;
-      font-weight: 700;
-    }
-
-    .peer-details p {
-      font-size: 0.78rem;
-      color: #a7f3d0;
-    }
+    .peer-details h3 { font-size: 0.96rem; font-weight: 700; }
+    .peer-details p { font-size: 0.78rem; color: #a7f3d0; }
 
     .crypto-badge {
       display: inline-flex;
@@ -675,7 +556,6 @@
       font-weight: 600;
     }
 
-    /* Limity relácie */
     .limits-bar {
       display: flex;
       flex-direction: column;
@@ -686,34 +566,12 @@
       border: 1px solid rgba(99, 102, 241, 0.25);
     }
 
-    .limits-row {
-      display: flex;
-      justify-content: space-between;
-      font-size: 0.78rem;
-      color: var(--text-secondary);
-    }
+    .limits-row { display: flex; justify-content: space-between; font-size: 0.78rem; color: var(--text-secondary); }
+    .limits-row strong { color: var(--text-primary); }
 
-    .limits-row strong {
-      color: var(--text-primary);
-    }
+    .progress-track { width: 100%; height: 7px; border-radius: 999px; background: rgba(255, 255, 255, 0.08); overflow: hidden; }
+    .progress-fill { height: 100%; width: 0%; border-radius: 999px; background: linear-gradient(90deg, #6366f1 0%, #a855f7 55%, #ec4899 100%); transition: width 0.2s ease; }
 
-    .progress-track {
-      width: 100%;
-      height: 7px;
-      border-radius: 999px;
-      background: rgba(255, 255, 255, 0.08);
-      overflow: hidden;
-    }
-
-    .progress-fill {
-      height: 100%;
-      width: 0%;
-      border-radius: 999px;
-      background: linear-gradient(90deg, #6366f1 0%, #a855f7 55%, #ec4899 100%);
-      transition: width 0.2s ease;
-    }
-
-    /* Zóna výberu súborov */
     .dropzone {
       position: relative;
       border: 2px dashed rgba(168, 85, 247, 0.4);
@@ -725,85 +583,39 @@
       cursor: pointer;
     }
 
-    .dropzone:hover,
-    .dropzone.dragover {
+    .dropzone:hover, .dropzone.dragover {
       border-color: var(--neon-magenta);
       background: rgba(168, 85, 247, 0.12);
       box-shadow: inset 0 0 30px rgba(168, 85, 247, 0.15);
     }
 
-    .dropzone.disabled {
-      opacity: 0.55;
-      cursor: not-allowed;
-    }
-
+    .dropzone.disabled { opacity: 0.55; cursor: not-allowed; }
     .dropzone-icon {
-      width: 50px;
-      height: 50px;
-      margin: 0 auto 12px;
-      border-radius: 14px;
+      width: 50px; height: 50px; margin: 0 auto 12px; border-radius: 14px;
       background: rgba(168, 85, 247, 0.16);
       border: 1px solid rgba(192, 132, 252, 0.35);
-      display: grid;
-      place-items: center;
-      color: #e879f9;
+      display: grid; place-items: center; color: #e879f9;
     }
+    .dropzone h3 { font-size: 1rem; font-weight: 700; }
+    .dropzone p { font-size: 0.82rem; color: var(--text-secondary); margin-top: 5px; }
 
-    .dropzone h3 {
-      font-size: 1rem;
-      font-weight: 700;
-    }
+    .file-types-hint { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; margin-top: 12px; }
+    .type-chip { font-size: 0.7rem; font-weight: 700; padding: 3px 9px; border-radius: 999px; background: rgba(255, 255, 255, 0.06); border: 1px solid rgba(255, 255, 255, 0.1); color: #d4d4d8; }
 
-    .dropzone p {
-      font-size: 0.82rem;
-      color: var(--text-secondary);
-      margin-top: 5px;
-    }
-
-    .file-types-hint {
-      display: flex;
-      flex-wrap: wrap;
-      justify-content: center;
-      gap: 6px;
-      margin-top: 12px;
-    }
-
-    .type-chip {
-      font-size: 0.7rem;
-      font-weight: 700;
-      padding: 3px 9px;
-      border-radius: 999px;
-      background: rgba(255, 255, 255, 0.06);
-      border: 1px solid rgba(255, 255, 255, 0.1);
-      color: #d4d4d8;
-    }
-
-    /* Zoznam prenášaných súborov */
-    .transfer-list,
-    .history-list {
-      display: flex;
-      flex-direction: column;
-      gap: 10px;
-    }
+    .transfer-list, .history-list { display: flex; flex-direction: column; gap: 10px; }
 
     .empty-state {
-      padding: 26px 16px;
-      text-align: center;
-      border-radius: var(--radius-md);
+      padding: 26px 16px; text-align: center; border-radius: var(--radius-md);
       background: rgba(8, 6, 18, 0.45);
       border: 1px dashed rgba(255, 255, 255, 0.1);
-      color: var(--text-muted);
-      font-size: 0.86rem;
+      color: var(--text-muted); font-size: 0.86rem;
     }
 
     .transfer-item {
-      padding: 14px 16px;
-      border-radius: var(--radius-md);
+      padding: 14px 16px; border-radius: var(--radius-md);
       background: rgba(10, 9, 22, 0.82);
       border: 1px solid rgba(168, 85, 247, 0.22);
-      display: flex;
-      flex-direction: column;
-      gap: 10px;
+      display: flex; flex-direction: column; gap: 10px;
       animation: fadeSlideIn 0.22s ease;
     }
 
@@ -812,251 +624,100 @@
       to { opacity: 1; transform: translateY(0); }
     }
 
-    .transfer-top {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 12px;
-    }
+    .transfer-top { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+    .transfer-file-info { display: flex; align-items: center; gap: 11px; min-width: 0; }
 
-    .transfer-file-info {
-      display: flex;
-      align-items: center;
-      gap: 11px;
-      min-width: 0;
-    }
+    .dir-badge { padding: 4px 8px; border-radius: 7px; font-size: 0.68rem; font-weight: 800; letter-spacing: 0.06em; flex-shrink: 0; }
+    .dir-badge.out { background: rgba(168, 85, 247, 0.22); color: #e879f9; border: 1px solid rgba(192, 132, 252, 0.4); }
+    .dir-badge.in { background: rgba(59, 130, 246, 0.22); color: #93c5fd; border: 1px solid rgba(96, 165, 250, 0.4); }
 
-    .dir-badge {
-      padding: 4px 8px;
-      border-radius: 7px;
-      font-size: 0.68rem;
-      font-weight: 800;
-      letter-spacing: 0.06em;
-      flex-shrink: 0;
-    }
+    .file-name { font-size: 0.9rem; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .file-size { font-size: 0.76rem; color: var(--text-secondary); font-family: 'JetBrains Mono', monospace; }
 
-    .dir-badge.out {
-      background: rgba(168, 85, 247, 0.22);
-      color: #e879f9;
-      border: 1px solid rgba(192, 132, 252, 0.4);
-    }
-
-    .dir-badge.in {
-      background: rgba(59, 130, 246, 0.22);
-      color: #93c5fd;
-      border: 1px solid rgba(96, 165, 250, 0.4);
-    }
-
-    .file-name {
-      font-size: 0.9rem;
-      font-weight: 600;
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-    }
-
-    .file-size {
-      font-size: 0.76rem;
-      color: var(--text-secondary);
-      font-family: 'JetBrains Mono', monospace;
-    }
-
-    .transfer-stats {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      flex-wrap: wrap;
-      gap: 8px;
-      font-size: 0.78rem;
-      color: var(--text-secondary);
-      font-family: 'JetBrains Mono', monospace;
-    }
-
-    .stat-highlight {
-      color: #e9d5ff;
-      font-weight: 700;
-    }
+    .transfer-stats { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 8px; font-size: 0.78rem; color: var(--text-secondary); font-family: 'JetBrains Mono', monospace; }
+    .stat-highlight { color: #e9d5ff; font-weight: 700; }
 
     .history-item {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 12px;
-      padding: 12px 14px;
-      border-radius: 12px;
+      display: flex; align-items: center; justify-content: space-between; gap: 12px;
+      padding: 12px 14px; border-radius: 12px;
       background: rgba(10, 9, 22, 0.66);
       border: 1px solid rgba(255, 255, 255, 0.08);
     }
 
-    .history-meta {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      min-width: 0;
-    }
-
-    .history-status {
-      font-size: 0.74rem;
-      font-weight: 700;
-      padding: 3px 9px;
-      border-radius: 999px;
-      flex-shrink: 0;
-    }
-
+    .history-meta { display: flex; align-items: center; gap: 10px; min-width: 0; }
+    .history-status { font-size: 0.74rem; font-weight: 700; padding: 3px 9px; border-radius: 999px; flex-shrink: 0; }
     .history-status.done { background: rgba(16, 185, 129, 0.16); color: #6ee7b7; }
     .history-status.cancelled { background: rgba(245, 158, 11, 0.16); color: #fcd34d; }
     .history-status.error { background: rgba(239, 68, 68, 0.16); color: #fca5a5; }
 
-    /* Modal Nastavenia */
     .modal-backdrop {
-      position: fixed;
-      inset: 0;
-      z-index: 50;
-      background: rgba(3, 2, 8, 0.78);
-      backdrop-filter: blur(8px);
-      display: none;
-      align-items: center;
-      justify-content: center;
-      padding: 18px;
+      position: fixed; inset: 0; z-index: 50;
+      background: rgba(3, 2, 8, 0.78); backdrop-filter: blur(8px);
+      display: none; align-items: center; justify-content: center; padding: 18px;
     }
-
-    .modal-backdrop.open {
-      display: flex;
-    }
+    .modal-backdrop.open { display: flex; }
 
     .modal-card {
-      width: 100%;
-      max-width: 520px;
-      padding: 24px;
-      display: flex;
-      flex-direction: column;
-      gap: 18px;
-      max-height: 90vh;
-      overflow-y: auto;
+      width: 100%; max-width: 540px; padding: 24px;
+      display: flex; flex-direction: column; gap: 16px;
+      max-height: 90vh; overflow-y: auto;
     }
 
     .setting-row {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 16px;
-      padding: 12px 14px;
-      border-radius: 12px;
+      display: flex; align-items: center; justify-content: space-between; gap: 16px;
+      padding: 12px 14px; border-radius: 12px;
       background: rgba(8, 6, 18, 0.65);
       border: 1px solid rgba(255, 255, 255, 0.08);
     }
 
-    .setting-info h4 {
-      font-size: 0.88rem;
-      font-weight: 700;
-    }
+    .setting-info h4 { font-size: 0.88rem; font-weight: 700; }
+    .setting-info p { font-size: 0.76rem; color: var(--text-secondary); margin-top: 2px; }
+    select.text-input { width: auto; min-width: 130px; padding: 8px 10px; font-size: 0.85rem; }
 
-    .setting-info p {
-      font-size: 0.76rem;
-      color: var(--text-secondary);
-      margin-top: 2px;
-    }
-
-    select.text-input {
-      width: auto;
-      min-width: 130px;
-      padding: 8px 10px;
-      font-size: 0.85rem;
-    }
-
-    /* Prepínač (Toggle) */
-    .switch {
-      position: relative;
-      display: inline-block;
-      width: 46px;
-      height: 26px;
-      flex-shrink: 0;
-    }
-
-    .switch input {
-      opacity: 0;
-      width: 0;
-      height: 0;
-    }
-
-    .slider {
-      position: absolute;
-      cursor: pointer;
-      inset: 0;
-      background-color: rgba(255, 255, 255, 0.14);
-      transition: .25s;
-      border-radius: 999px;
-    }
-
-    .slider:before {
-      position: absolute;
-      content: "";
-      height: 20px;
-      width: 20px;
-      left: 3px;
-      bottom: 3px;
-      background-color: white;
-      transition: .25s;
-      border-radius: 50%;
-    }
-
-    input:checked + .slider {
-      background: linear-gradient(135deg, #7c3aed, #d946ef);
-    }
-
-    input:checked + .slider:before {
-      transform: translateX(20px);
-    }
+    .switch { position: relative; display: inline-block; width: 46px; height: 26px; flex-shrink: 0; }
+    .switch input { opacity: 0; width: 0; height: 0; }
+    .slider { position: absolute; cursor: pointer; inset: 0; background-color: rgba(255, 255, 255, 0.14); transition: .25s; border-radius: 999px; }
+    .slider:before { position: absolute; content: ""; height: 20px; width: 20px; left: 3px; bottom: 3px; background-color: white; transition: .25s; border-radius: 50%; }
+    input:checked + .slider { background: linear-gradient(135deg, #7c3aed, #d946ef); }
+    input:checked + .slider:before { transform: translateX(20px); }
 
     .nat-notice {
-      padding: 12px 14px;
-      border-radius: 12px;
+      padding: 12px 14px; border-radius: 12px;
       background: rgba(30, 58, 138, 0.25);
       border: 1px solid rgba(96, 165, 250, 0.3);
-      font-size: 0.78rem;
-      color: #bfdbfe;
-      line-height: 1.45;
+      font-size: 0.78rem; color: #bfdbfe; line-height: 1.45;
     }
 
-    /* Toast notifikácie */
+    .net-test-result {
+      padding: 10px 12px; border-radius: 10px;
+      background: rgba(8, 6, 18, 0.8);
+      border: 1px solid rgba(168, 85, 247, 0.3);
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.74rem; color: #e2e8f0; display: none;
+    }
+    .net-test-result.visible { display: block; }
+
     .toast-container {
-      position: fixed;
-      bottom: 20px;
-      right: 20px;
-      z-index: 80;
-      display: flex;
-      flex-direction: column;
-      gap: 10px;
-      max-width: 360px;
-      width: calc(100% - 40px);
+      position: fixed; bottom: 20px; right: 20px; z-index: 80;
+      display: flex; flex-direction: column; gap: 10px;
+      max-width: 360px; width: calc(100% - 40px);
     }
 
     .toast {
-      padding: 12px 16px;
-      border-radius: 12px;
-      background: var(--panel-bg-strong);
-      backdrop-filter: blur(16px);
+      padding: 12px 16px; border-radius: 12px;
+      background: var(--panel-bg-strong); backdrop-filter: blur(16px);
       border: 1px solid rgba(168, 85, 247, 0.45);
-      color: var(--text-primary);
-      font-size: 0.84rem;
-      font-weight: 500;
+      color: var(--text-primary); font-size: 0.84rem; font-weight: 500;
       box-shadow: 0 10px 30px rgba(0, 0, 0, 0.6);
       animation: fadeSlideIn 0.22s ease;
     }
-
     .toast.success { border-color: rgba(16, 185, 129, 0.65); }
     .toast.error { border-color: rgba(239, 68, 68, 0.7); }
     .toast.warn { border-color: rgba(245, 158, 11, 0.7); }
 
     .hidden { display: none !important; }
 
-    /* Responzivita pre mobil a tablet */
-    @media (max-width: 960px) {
-      .workspace-grid {
-        grid-template-columns: 1fr;
-      }
-    }
-
+    @media (max-width: 960px) { .workspace-grid { grid-template-columns: 1fr; } }
     @media (max-width: 640px) {
       .app-shell { padding: 14px 12px 36px; gap: 14px; }
       .topbar { padding: 14px 16px; }
@@ -1074,7 +735,6 @@
   <div class="grid-overlay"></div>
 
   <div class="app-shell">
-    <!-- Hlavička -->
     <header class="topbar glass-panel">
       <div class="brand">
         <div class="brand-logo" aria-hidden="true">
@@ -1091,7 +751,7 @@
       <div class="topbar-controls">
         <div id="connection-status-pill" class="status-pill" data-state="disconnected">
           <span class="status-dot"></span>
-          <span id="connection-status-text">ODPOJENÉ</span>
+          <span id="connection-status-text">INICIALIZUJEM...</span>
         </div>
 
         <button id="btn-open-settings" class="btn" type="button" aria-label="Nastavenia">
@@ -1104,17 +764,15 @@
       </div>
     </header>
 
-    <!-- Varovanie pre nezabezpečený kontext -->
     <div id="https-warning" class="security-banner">
       <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
         <path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"></path>
         <line x1="12" y1="9" x2="12" y2="13"></line>
         <line x1="12" y1="17" x2="12.01" y2="17"></line>
       </svg>
-      <span>Pre plnú funkčnosť Web Crypto API a kamery otvorte stránku cez HTTPS (napr. GitHub Pages) alebo localhost.</span>
+      <span>Bežíte mimo HTTPS (<code>crypto.subtle</code> a kamera vyžadujú HTTPS na GitHub Pages). Párovanie funguje v záložnom režime s DTLS šifrovaním WebRTC.</span>
     </div>
 
-    <!-- Hlavné režimy -->
     <section class="mode-selector" aria-label="Výber smeru prenosu">
       <button id="btn-mode-send" class="mode-card active" type="button">
         <div class="mode-icon send">
@@ -1145,9 +803,7 @@
       </button>
     </section>
 
-    <!-- Hlavný pracovný priestor -->
     <main class="workspace-grid">
-      <!-- Ľavý stĺpec: Párovanie a Stav miestnosti -->
       <aside class="glass-panel panel-section">
         <div class="section-header">
           <div class="section-title">
@@ -1162,7 +818,6 @@
           <button id="btn-disconnect" class="btn btn-danger btn-sm hidden" type="button">Odpojiť</button>
         </div>
 
-        <!-- Karta po úspešnom spojení -->
         <div id="connected-peer-card" class="connected-peer-card">
           <div class="peer-meta">
             <div class="peer-avatar">
@@ -1185,17 +840,15 @@
           </div>
         </div>
 
-        <!-- Sekcia párovania pred pripojením -->
         <div id="pairing-controls-wrap">
           <div class="pair-tabs">
             <button id="tab-host" class="pair-tab active" type="button">QR kód a kód</button>
             <button id="tab-join" class="pair-tab" type="button">Zadať / Skenovať</button>
           </div>
 
-          <!-- Panel Hostiteľa (QR kód + Párovací kód) -->
           <div id="panel-host" class="qr-card" style="margin-top: 14px;">
             <div class="qr-frame" id="qrcode-container">
-              <div class="qr-placeholder">Inicializujem šifrovanú miestnosť...</div>
+              <div class="qr-placeholder">Inicializujem miestnosť...</div>
             </div>
 
             <div class="code-display">
@@ -1212,7 +865,6 @@
             </div>
           </div>
 
-          <!-- Panel Pripájajúceho (Zadanie kódu + QR skener) -->
           <div id="panel-join" class="join-card hidden" style="margin-top: 14px;">
             <div class="input-group">
               <label for="input-pairing-code">Zadajte párovací kód</label>
@@ -1246,7 +898,15 @@
           </div>
         </div>
 
-        <!-- Limity relácie -->
+        <!-- Živá diagnostika spojenia -->
+        <div class="diag-box">
+          <div class="diag-header">
+            <span>Diagnostika spojenia</span>
+            <span id="diag-ice-type" style="color:#c084fc;">ICE: čakám</span>
+          </div>
+          <div id="diag-log" class="diag-log"></div>
+        </div>
+
         <div class="limits-bar">
           <div class="limits-row">
             <span>Využitie relácie (max 10 GB)</span>
@@ -1262,9 +922,7 @@
         </div>
       </aside>
 
-      <!-- Pravý stĺpec: Prenos súborov a História -->
       <div style="display:flex; flex-direction:column; gap:20px;">
-        <!-- Panel prenášaných súborov -->
         <section class="glass-panel panel-section">
           <div class="section-header">
             <div class="section-title">
@@ -1310,7 +968,6 @@
           </div>
         </section>
 
-        <!-- História aktuálnej relácie -->
         <section class="glass-panel panel-section">
           <div class="section-header">
             <div class="section-title">
@@ -1385,8 +1042,8 @@
       </div>
 
       <div class="input-group">
-        <label for="setting-turn-url">Voliteľný vlastný TURN server (pre prísne siete)</label>
-        <input id="setting-turn-url" class="text-input" type="text" placeholder="turn:vas-server.sk:3478 (voliteľné)">
+        <label for="setting-turn-url">Voliteľný vlastný TURN server (pre mobilné dáta / prísne siete)</label>
+        <input id="setting-turn-url" class="text-input" type="text" placeholder="turn:vas-server.sk:3478 alebo turns:...:443?transport=tcp">
       </div>
 
       <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px;">
@@ -1400,16 +1057,20 @@
         </div>
       </div>
 
+      <div style="display:flex; gap:10px; flex-wrap:wrap;">
+        <button id="btn-test-network" class="btn btn-blue btn-sm" type="button">Otestovať sieť (STUN / TURN)</button>
+      </div>
+      <div id="net-test-result" class="net-test-result"></div>
+
       <div class="nat-notice">
-        <strong>Poznámka k sieťam (STUN / TURN):</strong><br>
-        Aplikácia používa verejný signalizačný server <code>0.peerjs.com</code> a verejné STUN servery (Google a Cloudflare). Priame WebRTC spojenie funguje na rovnakej Wi-Fi sieti a vo väčšine domácich a mobilných sietí. Ak sú však obe zariadenia za prísnym symetrickým NAT alebo firemným firewallom bez priameho priechodu, je potrebný TURN relay server (môžete ho zadať vyššie). Súbory nikdy neprechádzajú cez signalizačný server.
+        <strong>Prečo sa niekedy nedá pripojiť (STUN vs TURN):</strong><br>
+        Priame WebRTC spojenie cez verejné STUN servery funguje vtedy, ak sú obe zariadenia na <strong>rovnakej Wi-Fi sieti</strong> (alebo mobilnom hotspote) alebo na otvorených sieťach. Ak je mobil na <strong>4G/5G mobilných dátach</strong> a počítač na domácej/firemnej Wi-Fi, operátori používajú tzv. symetrický CGNAT, ktorý priame spojenie bez <strong>TURN relay servera</strong> zablokuje. Vtedy prepnite mobil na rovnakú Wi-Fi ako PC, zapnite hotspot, alebo zadajte vlastný TURN server vyššie.
       </div>
 
       <button id="btn-save-settings" class="btn btn-primary" type="button">Uložiť nastavenia</button>
     </div>
   </div>
 
-  <!-- Toast notifikácie -->
   <div id="toast-container" class="toast-container" aria-live="polite"></div>
 
   <script>
@@ -1419,49 +1080,53 @@
       /* ==========================================================================
        * KONŠTANTY A LIMITY
        * ========================================================================== */
-      const MAX_FILE_BYTES = 2 * 1024 * 1024 * 1024;      // 2 GB na 1 súbor
-      const MAX_SESSION_BYTES = 10 * 1024 * 1024 * 1024; // 10 GB na 1 reláciu
+      const MAX_FILE_BYTES = 2 * 1024 * 1024 * 1024;
+      const MAX_SESSION_BYTES = 10 * 1024 * 1024 * 1024;
       const MAX_FAILED_AUTH = 3;
-      const BUFFER_HIGH_WATER_MARK = 768 * 1024;        // 768 KB spätný tlak
-      const BUFFER_LOW_THRESHOLD = 192 * 1024;          // 192 KB prah uvoľnenia
+      const BUFFER_HIGH_WATER_MARK = 768 * 1024;
+      const BUFFER_LOW_THRESHOLD = 192 * 1024;
       const CODE_ALPHABET = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
       const PEERJS_HOST = '0.peerjs.com';
       const PEERJS_PORT = 443;
 
-      const MSG_FLAG_AUTH = 0x00;
       const MSG_FLAG_ENC = 0x01;
       const MSG_FLAG_PLAIN = 0x02;
-
       const PAYLOAD_CONTROL = 0x01;
       const PAYLOAD_CHUNK = 0x02;
+
+      const HAS_SUBTLE_CRYPTO = !!(window.isSecureContext && window.crypto && window.crypto.subtle);
 
       /* ==========================================================================
        * STAV APLIKÁCIE
        * ========================================================================== */
       const state = {
-        mode: 'send',              // 'send' | 'receive'
-        pairTab: 'host',           // 'host' | 'join'
+        mode: 'send',
+        pairTab: 'host',
         peer: null,
         conn: null,
         isHost: true,
-        roomCode: '',              // 8 znakov bez pomlčky
-        authKey: null,             // CryptoKey (HMAC-SHA256)
-        aesKey: null,              // CryptoKey (AES-GCM 256)
+        intentionalDisconnect: false,
+        roomCode: '',
+        authKeyBytes: null,
+        authKeyCrypto: null,
+        aesKey: null,
         authenticated: false,
         authNonce: '',
+        authRetryTimer: null,
         failedAuthCount: 0,
         remoteDeviceName: '',
         sessionTotalBytes: 0,
         nextTransferId: 1,
         outgoingQueue: [],
         isSendingQueue: false,
-        activeOutgoing: null,      // objekt práve odosielaného súboru
-        incomingTransfers: new Map(), // transferId -> objekt prijímaného súboru
+        activeOutgoing: null,
+        incomingTransfers: new Map(),
         history: [],
         objectUrls: [],
         qrScanner: null,
         scannerRunning: false,
         connectionWatchdog: null,
+        iceCandidatesFound: new Set(),
         settings: {
           deviceName: detectDefaultDeviceName(),
           e2ee: true,
@@ -1502,6 +1167,8 @@
         scannerBtnLabel: document.getElementById('scanner-btn-label'),
         scannerBox: document.getElementById('scanner-box'),
         qrImageFileInput: document.getElementById('qr-image-file-input'),
+        diagLog: document.getElementById('diag-log'),
+        diagIceType: document.getElementById('diag-ice-type'),
         sessionUsageText: document.getElementById('session-usage-text'),
         sessionUsageBar: document.getElementById('session-usage-bar'),
         btnSelectFiles: document.getElementById('btn-select-files'),
@@ -1516,6 +1183,8 @@
         btnOpenSettings: document.getElementById('btn-open-settings'),
         btnCloseSettings: document.getElementById('btn-close-settings'),
         btnSaveSettings: document.getElementById('btn-save-settings'),
+        btnTestNetwork: document.getElementById('btn-test-network'),
+        netTestResult: document.getElementById('net-test-result'),
         settingDeviceName: document.getElementById('setting-device-name'),
         settingE2ee: document.getElementById('setting-e2ee'),
         settingAutoDownload: document.getElementById('setting-autodownload'),
@@ -1527,8 +1196,27 @@
       };
 
       /* ==========================================================================
-       * POMOCNÉ FUNKCIE
+       * DIAGNOSTIKA A POMOCNÉ FUNKCIE
        * ========================================================================== */
+      function addDiagLog(message, level = 'info') {
+        if (!dom.diagLog) return;
+        const line = document.createElement('div');
+        line.className = `diag-line ${level}`;
+        const time = new Date().toLocaleTimeString('sk-SK', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+        line.textContent = `[${time}] ${message}`;
+        dom.diagLog.appendChild(line);
+        while (dom.diagLog.children.length > 25) {
+          dom.diagLog.removeChild(dom.diagLog.firstChild);
+        }
+        dom.diagLog.scrollTop = dom.diagLog.scrollHeight;
+      }
+
+      function clearDiagLog() {
+        if (dom.diagLog) dom.diagLog.innerHTML = '';
+        state.iceCandidatesFound.clear();
+        if (dom.diagIceType) dom.diagIceType.textContent = 'ICE: čakám';
+      }
+
       function detectDefaultDeviceName() {
         const ua = navigator.userAgent || '';
         if (/Android/i.test(ua)) return 'Android Telefón';
@@ -1550,7 +1238,7 @@
           toast.style.transform = 'translateY(8px)';
           toast.style.transition = 'all 0.22s ease';
           setTimeout(() => toast.remove(), 240);
-        }, 4200);
+        }, 4600);
       }
 
       function setConnectionStatus(stateKey, label) {
@@ -1577,28 +1265,31 @@
       }
 
       function sanitizeFileName(name) {
-        const cleaned = String(name || 'subor')
-          .replace(/[\\/:*?"<>|\x00-\x1f]/g, '_')
-          .trim();
+        const cleaned = String(name || 'subor').replace(/[\\/:*?"<>|\x00-\x1f]/g, '_').trim();
         return cleaned.slice(0, 200) || 'prijaty_subor';
       }
 
       function normalizeCode(raw) {
-        return String(raw || '')
-          .toUpperCase()
-          .replace(/[^A-Z0-9]/g, '')
-          .slice(0, 8);
+        return String(raw || '').toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 8);
       }
 
       function formatCodeDisplay(code) {
         const clean = normalizeCode(code);
-        if (clean.length <= 4) return clean;
-        return `${clean.slice(0, 4)}-${clean.slice(4, 8)}`;
+        return clean.length <= 4 ? clean : `${clean.slice(0, 4)}-${clean.slice(4, 8)}`;
+      }
+
+      function getRandomBytes(count) {
+        const arr = new Uint8Array(count);
+        if (window.crypto && window.crypto.getRandomValues) {
+          window.crypto.getRandomValues(arr);
+        } else {
+          for (let i = 0; i < count; i++) arr[i] = Math.floor(Math.random() * 256);
+        }
+        return arr;
       }
 
       function generateRandomCode() {
-        const arr = new Uint8Array(8);
-        crypto.getRandomValues(arr);
+        const arr = getRandomBytes(8);
         let code = '';
         for (let i = 0; i < 8; i++) {
           code += CODE_ALPHABET[arr[i] % CODE_ALPHABET.length];
@@ -1607,84 +1298,156 @@
       }
 
       function randomHex(byteCount) {
-        const arr = new Uint8Array(byteCount);
-        crypto.getRandomValues(arr);
-        return Array.from(arr, b => b.toString(16).padStart(2, '0')).join('');
+        return bytesToHex(getRandomBytes(byteCount));
       }
 
       function bytesToHex(bytes) {
         return Array.from(bytes, b => b.toString(16).padStart(2, '0')).join('');
       }
 
-      function hexToBytes(hex) {
-        const out = new Uint8Array(hex.length / 2);
-        for (let i = 0; i < out.length; i++) {
-          out[i] = parseInt(hex.substr(i * 2, 2), 16);
+      /* ==========================================================================
+       * KRYPTOGRAFIA: NATÍVNE WEB CRYPTO API + ČISTÝ JS SHA-256/HMAC FALLBACK
+       * ========================================================================== */
+      const SHA256_K = new Uint32Array([
+        0x428a2f98, 0x71374491, 0xb5c0fbcf, 0xe9b5dba5, 0x3956c25b, 0x59f111f1, 0x923f82a4, 0xab1c5ed5,
+        0xd807aa98, 0x12835b01, 0x243185be, 0x550c7dc3, 0x72be5d74, 0x80deb1fe, 0x9bdc06a7, 0xc19bf174,
+        0xe49b69c1, 0xefbe4786, 0x0fc19dc6, 0x240ca1cc, 0x2de92c6f, 0x4a7484aa, 0x5cb0a9dc, 0x76f988da,
+        0x983e5152, 0xa831c66d, 0xb00327c8, 0xbf597fc7, 0xc6e00bf3, 0xd5a79147, 0x06ca6351, 0x14292967,
+        0x27b70a85, 0x2e1b2138, 0x4d2c6dfc, 0x53380d13, 0x650a7354, 0x766a0abb, 0x81c2c92e, 0x92722c85,
+        0xa2bfe8a1, 0xa81a664b, 0xc24b8b70, 0xc76c51a3, 0xd192e819, 0xd6990624, 0xf40e3585, 0x106aa070,
+        0x19a4c116, 0x1e376c08, 0x2748774c, 0x34b0bcb5, 0x391c0cb3, 0x4ed8aa4a, 0x5b9cca4f, 0x682e6ff3,
+        0x748f82ee, 0x78a5636f, 0x84c87814, 0x8cc70208, 0x90befffa, 0xa4506ceb, 0xbef9a3f7, 0xc67178f2
+      ]);
+
+      function sha256Pure(data) {
+        const len = data.length;
+        const bitLen = len * 8;
+        const paddedLen = Math.ceil((len + 9) / 64) * 64;
+        const padded = new Uint8Array(paddedLen);
+        padded.set(data);
+        padded[len] = 0x80;
+        const dv = new DataView(padded.buffer);
+        dv.setUint32(paddedLen - 8, Math.floor(bitLen / 0x100000000), false);
+        dv.setUint32(paddedLen - 4, bitLen >>> 0, false);
+
+        const H = new Uint32Array([
+          0x6a09e667, 0xbb67ae85, 0x3c6ef372, 0xa54ff53a,
+          0x510e527f, 0x9b05688c, 0x1f83d9ab, 0x5be0cd19
+        ]);
+        const W = new Uint32Array(64);
+        const rotr = (n, x) => (x >>> n) | (x << (32 - n));
+
+        for (let i = 0; i < paddedLen; i += 64) {
+          for (let t = 0; t < 16; t++) W[t] = dv.getUint32(i + t * 4, false);
+          for (let t = 16; t < 64; t++) {
+            const s0 = rotr(7, W[t - 15]) ^ rotr(18, W[t - 15]) ^ (W[t - 15] >>> 3);
+            const s1 = rotr(17, W[t - 2]) ^ rotr(19, W[t - 2]) ^ (W[t - 2] >>> 10);
+            W[t] = (W[t - 16] + s0 + W[t - 7] + s1) >>> 0;
+          }
+          let [a, b, c, d, e, f, g, h] = H;
+          for (let t = 0; t < 64; t++) {
+            const S1 = rotr(6, e) ^ rotr(11, e) ^ rotr(25, e);
+            const ch = (e & f) ^ ((~e) & g);
+            const temp1 = (h + S1 + ch + SHA256_K[t] + W[t]) >>> 0;
+            const S0 = rotr(2, a) ^ rotr(13, a) ^ rotr(22, a);
+            const maj = (a & b) ^ (a & c) ^ (b & c);
+            const temp2 = (S0 + maj) >>> 0;
+            h = g; g = f; f = e; e = (d + temp1) >>> 0;
+            d = c; c = b; b = a; a = (temp1 + temp2) >>> 0;
+          }
+          H[0] = (H[0] + a) >>> 0; H[1] = (H[1] + b) >>> 0;
+          H[2] = (H[2] + c) >>> 0; H[3] = (H[3] + d) >>> 0;
+          H[4] = (H[4] + e) >>> 0; H[5] = (H[5] + f) >>> 0;
+          H[6] = (H[6] + g) >>> 0; H[7] = (H[7] + h) >>> 0;
         }
+        const out = new Uint8Array(32);
+        const outDv = new DataView(out.buffer);
+        for (let i = 0; i < 8; i++) outDv.setUint32(i * 4, H[i], false);
         return out;
       }
 
-      /* ==========================================================================
-       * WEB CRYPTO API (ODVODENIE PEER ID, HMAC AUTENTIFIKÁCIA, AES-256-GCM)
-       * ========================================================================== */
+      function hmacSha256Pure(keyBytes, msgBytes) {
+        let k = keyBytes.length > 64 ? sha256Pure(keyBytes) : keyBytes;
+        const ipad = new Uint8Array(64);
+        const opad = new Uint8Array(64);
+        for (let i = 0; i < 64; i++) {
+          const kb = i < k.length ? k[i] : 0;
+          ipad[i] = kb ^ 0x36;
+          opad[i] = kb ^ 0x5c;
+        }
+        const inner = new Uint8Array(64 + msgBytes.length);
+        inner.set(ipad, 0);
+        inner.set(msgBytes, 64);
+        const innerHash = sha256Pure(inner);
+        const outer = new Uint8Array(64 + 32);
+        outer.set(opad, 0);
+        outer.set(innerHash, 64);
+        return sha256Pure(outer);
+      }
+
+      async function sha256Bytes(bytes) {
+        if (HAS_SUBTLE_CRYPTO) {
+          return new Uint8Array(await crypto.subtle.digest('SHA-256', bytes));
+        }
+        return sha256Pure(bytes);
+      }
+
       async function deriveRoomMaterial(rawCode) {
         const code = normalizeCode(rawCode);
         if (code.length !== 8) throw new Error('Neplatný formát párovacieho kódu.');
 
         const enc = new TextEncoder();
-        const peerDigest = await crypto.subtle.digest('SHA-256', enc.encode(`gt-peer-id:${code}`));
-        const peerId = `gt-${bytesToHex(new Uint8Array(peerDigest)).slice(0, 20)}`;
+        const peerDigest = await sha256Bytes(enc.encode(`gt-peer-id:${code}`));
+        const peerId = `gt-${bytesToHex(peerDigest).slice(0, 20)}`;
 
-        const baseKey = await crypto.subtle.importKey(
-          'raw',
-          enc.encode(`gt-secret:${code}`),
-          { name: 'PBKDF2' },
-          false,
-          ['deriveBits', 'deriveKey']
-        );
+        const authKeyBytes = await sha256Bytes(enc.encode(`gt-auth-key:${code}`));
+        let authKeyCrypto = null;
+        let aesKey = null;
 
-        const salt = enc.encode('groove-transfer-v1-salt');
-        const aesKey = await crypto.subtle.deriveKey(
-          { name: 'PBKDF2', salt, iterations: 10000, hash: 'SHA-256' },
-          baseKey,
-          { name: 'AES-GCM', length: 256 },
-          false,
-          ['encrypt', 'decrypt']
-        );
-
-        const authKey = await crypto.subtle.deriveKey(
-          { name: 'PBKDF2', salt: enc.encode('groove-auth-v1-salt'), iterations: 10000, hash: 'SHA-256' },
-          baseKey,
-          { name: 'HMAC', hash: 'SHA-256', length: 256 },
-          false,
-          ['sign', 'verify']
-        );
-
-        return { code, peerId, aesKey, authKey };
-      }
-
-      async function signHmac(authKey, text) {
-        const sig = await crypto.subtle.sign('HMAC', authKey, new TextEncoder().encode(text));
-        return bytesToHex(new Uint8Array(sig));
-      }
-
-      async function verifyHmac(authKey, text, hexSig) {
-        if (!hexSig || typeof hexSig !== 'string' || hexSig.length % 2 !== 0) return false;
-        try {
-          return await crypto.subtle.verify(
-            'HMAC',
-            authKey,
-            hexToBytes(hexSig),
-            new TextEncoder().encode(text)
+        if (HAS_SUBTLE_CRYPTO) {
+          authKeyCrypto = await crypto.subtle.importKey(
+            'raw',
+            authKeyBytes,
+            { name: 'HMAC', hash: 'SHA-256' },
+            false,
+            ['sign', 'verify']
           );
-        } catch {
-          return false;
+          const aesRaw = await sha256Bytes(enc.encode(`gt-aes-key:${code}`));
+          aesKey = await crypto.subtle.importKey(
+            'raw',
+            aesRaw,
+            { name: 'AES-GCM' },
+            false,
+            ['encrypt', 'decrypt']
+          );
         }
+
+        return { code, peerId, authKeyBytes, authKeyCrypto, aesKey };
+      }
+
+      async function signHmac(text) {
+        const msgBytes = new TextEncoder().encode(text);
+        if (HAS_SUBTLE_CRYPTO && state.authKeyCrypto) {
+          const sig = await crypto.subtle.sign('HMAC', state.authKeyCrypto, msgBytes);
+          return bytesToHex(new Uint8Array(sig));
+        }
+        return bytesToHex(hmacSha256Pure(state.authKeyBytes, msgBytes));
+      }
+
+      async function verifyHmac(text, hexSig) {
+        if (!hexSig || typeof hexSig !== 'string') return false;
+        const expected = await signHmac(text);
+        if (expected.length !== hexSig.length) return false;
+        let diff = 0;
+        for (let i = 0; i < expected.length; i++) {
+          diff |= expected.charCodeAt(i) ^ hexSig.charCodeAt(i);
+        }
+        return diff === 0;
       }
 
       async function packEncryptedFrame(innerBytes) {
-        if (state.settings.e2ee && state.aesKey) {
-          const iv = crypto.getRandomValues(new Uint8Array(12));
+        if (state.settings.e2ee && HAS_SUBTLE_CRYPTO && state.aesKey) {
+          const iv = getRandomBytes(12);
           const cipherBuf = await crypto.subtle.encrypt(
             { name: 'AES-GCM', iv },
             state.aesKey,
@@ -1703,24 +1466,40 @@
       }
 
       async function unpackFrame(rawData) {
-        const bytes = rawData instanceof ArrayBuffer
-          ? new Uint8Array(rawData)
-          : ArrayBuffer.isView(rawData)
-            ? new Uint8Array(rawData.buffer, rawData.byteOffset, rawData.byteLength)
+        // 1. Autentifikačný alebo riadiaci objekt odoslaný priamo
+        if (rawData && typeof rawData === 'object' && !(rawData instanceof ArrayBuffer) && !ArrayBuffer.isView(rawData) && !(rawData instanceof Blob)) {
+          if (rawData.__gtAuth) return { isAuth: true, payload: rawData };
+          if (rawData.__gtCtrl) return { isAuth: false, payloadType: PAYLOAD_CONTROL, parsedCtrl: rawData };
+          return null;
+        }
+
+        if (typeof rawData === 'string') {
+          try {
+            const parsed = JSON.parse(rawData);
+            if (parsed && parsed.__gtAuth) return { isAuth: true, payload: parsed };
+            if (parsed && parsed.__gtCtrl) return { isAuth: false, payloadType: PAYLOAD_CONTROL, parsedCtrl: parsed };
+          } catch {}
+          return null;
+        }
+
+        let buf = rawData;
+        if (typeof Blob !== 'undefined' && rawData instanceof Blob) {
+          buf = await rawData.arrayBuffer();
+        }
+
+        const bytes = buf instanceof ArrayBuffer
+          ? new Uint8Array(buf)
+          : ArrayBuffer.isView(buf)
+            ? new Uint8Array(buf.buffer, buf.byteOffset, buf.byteLength)
             : null;
 
         if (!bytes || bytes.byteLength < 2) return null;
 
         const flag = bytes[0];
-        if (flag === MSG_FLAG_AUTH) {
-          const jsonText = new TextDecoder().decode(bytes.subarray(1));
-          return { isAuth: true, payload: JSON.parse(jsonText) };
-        }
-
         let inner;
         if (flag === MSG_FLAG_ENC) {
-          if (!state.aesKey || bytes.byteLength < 14) {
-            throw new Error('Chýba šifrovací kľúč na dešifrovanie rámca.');
+          if (!HAS_SUBTLE_CRYPTO || !state.aesKey || bytes.byteLength < 14) {
+            throw new Error('Chýba Web Crypto kľúč na dešifrovanie rámca.');
           }
           const iv = bytes.subarray(1, 13);
           const ciphertext = bytes.subarray(13);
@@ -1739,14 +1518,6 @@
         return { isAuth: false, payloadType: inner[0], body: inner.subarray(1) };
       }
 
-      function encodeAuthJson(obj) {
-        const jsonBytes = new TextEncoder().encode(JSON.stringify(obj));
-        const out = new Uint8Array(1 + jsonBytes.byteLength);
-        out[0] = MSG_FLAG_AUTH;
-        out.set(jsonBytes, 1);
-        return out.buffer;
-      }
-
       async function sendControlMessage(obj) {
         if (!state.conn || !state.conn.open || !state.authenticated) return;
         const jsonBytes = new TextEncoder().encode(JSON.stringify(obj));
@@ -1761,17 +1532,13 @@
       }
 
       /* ==========================================================================
-       * RIADENIE SPÄTNÉHO TLAKU (BACKPRESSURE) PRE WEBRTC DATACHANNEL
+       * RIADENIE SPÄTNÉHO TLAKU (BACKPRESSURE)
        * ========================================================================== */
       async function waitForBufferDrain(dc) {
         if (!dc || dc.readyState !== 'open') return;
         if (dc.bufferedAmount <= BUFFER_HIGH_WATER_MARK) return;
 
-        try {
-          dc.bufferedAmountLowThreshold = BUFFER_LOW_THRESHOLD;
-        } catch {
-          // Niektoré prehliadače môžu mať limitovaný prístup, ošetrí fallback timer
-        }
+        try { dc.bufferedAmountLowThreshold = BUFFER_LOW_THRESHOLD; } catch {}
 
         await new Promise((resolve) => {
           let done = false;
@@ -1783,28 +1550,26 @@
             clearInterval(pollTimer);
             resolve();
           };
-          const onLow = () => {
-            if (dc.bufferedAmount <= BUFFER_HIGH_WATER_MARK) finish();
-          };
+          const onLow = () => { if (dc.bufferedAmount <= BUFFER_HIGH_WATER_MARK) finish(); };
           const onClose = () => finish();
           dc.addEventListener('bufferedamountlow', onLow);
           dc.addEventListener('close', onClose);
           const pollTimer = setInterval(() => {
-            if (dc.readyState !== 'open' || dc.bufferedAmount <= BUFFER_LOW_THRESHOLD) {
-              finish();
-            }
+            if (dc.readyState !== 'open' || dc.bufferedAmount <= BUFFER_LOW_THRESHOLD) finish();
           }, 25);
         });
       }
 
       /* ==========================================================================
-       * PEERJS & WEBRTC KONFIGURÁCIA A PRIPOJENIE
+       * PEERJS & WEBRTC KONFIGURÁCIA + DIAGNOSTIKA ICE
        * ========================================================================== */
       function buildIceServers() {
         const servers = [
           { urls: 'stun:stun.l.google.com:19302' },
           { urls: 'stun:stun1.l.google.com:19302' },
-          { urls: 'stun:stun.cloudflare.com:3478' }
+          { urls: 'stun:stun2.l.google.com:19302' },
+          { urls: 'stun:stun.cloudflare.com:3478' },
+          { urls: 'stun:stun.getbaton.io:3478' }
         ];
         if (state.settings.turnUrl.trim()) {
           const turnEntry = { urls: state.settings.turnUrl.trim() };
@@ -1821,10 +1586,48 @@
           port: PEERJS_PORT,
           path: '/',
           secure: true,
-          debug: 1,
+          key: 'peerjs',
+          pingInterval: 5000,
+          debug: 2,
           config: {
             iceServers: buildIceServers(),
-            sdpSemantics: 'unified-plan'
+            iceCandidatePoolSize: 4
+          }
+        });
+      }
+
+      function monitorPeerConnectionIce(pc) {
+        if (!pc) return;
+        const parseCandidateType = (sdpLine) => {
+          const match = /typ\s+(host|srflx|prflx|relay)/.exec(sdpLine || '');
+          return match ? match[1] : null;
+        };
+
+        pc.addEventListener('icecandidate', (ev) => {
+          if (ev.candidate && ev.candidate.candidate) {
+            const typ = parseCandidateType(ev.candidate.candidate);
+            if (typ && !state.iceCandidatesFound.has(typ)) {
+              state.iceCandidatesFound.add(typ);
+              dom.diagIceType.textContent = `ICE: ${Array.from(state.iceCandidatesFound).join(', ')}`;
+              addDiagLog(`Nájdená sieťová trasa: ${typ}`);
+            }
+          }
+        });
+
+        pc.addEventListener('iceconnectionstatechange', () => {
+          const st = pc.iceConnectionState;
+          addDiagLog(`WebRTC ICE stav: ${st}`, st === 'connected' || st === 'completed' ? 'ok' : st === 'failed' ? 'err' : 'info');
+
+          if (st === 'failed') {
+            if (!state.authenticated) {
+              setConnectionStatus('error', 'SIEŤ BLOKUJE P2P');
+              addDiagLog('Spojenie zlyhalo na úrovni NAT/Firewall. Použite rovnakú Wi-Fi alebo TURN server.', 'err');
+              showToast('Sieť zablokovala priame P2P spojenie (symetrický NAT). Pripojte obe zariadenia na rovnakú Wi-Fi alebo nastavte TURN server.', 'error');
+            } else {
+              handleUnexpectedDisconnect('WebRTC spojenie bolo prerušené.');
+            }
+          } else if (st === 'disconnected' && state.authenticated) {
+            handleUnexpectedDisconnect('WebRTC spojenie bolo prerušené.');
           }
         });
       }
@@ -1832,17 +1635,21 @@
       async function startHostRoom() {
         await stopQrScanner();
         cleanupConnectionOnly();
+        clearDiagLog();
 
         state.isHost = true;
-        setConnectionStatus('waiting', 'VYTVÁRAM MIESTNOSŤ...');
-        renderQrPlaceholder('Generujem šifrovaný QR kód...');
+        state.intentionalDisconnect = false;
+        setConnectionStatus('waiting', 'PRIPÁJAM SIGNALIZÁCIU...');
+        renderQrPlaceholder('Pripájam sa k signalizačnému serveru...');
+        addDiagLog('Pripájam sa k 0.peerjs.com...');
 
         try {
           const rawCode = generateRandomCode();
           const material = await deriveRoomMaterial(rawCode);
           state.roomCode = material.code;
+          state.authKeyBytes = material.authKeyBytes;
+          state.authKeyCrypto = material.authKeyCrypto;
           state.aesKey = material.aesKey;
-          state.authKey = material.authKey;
 
           dom.myPairingCode.textContent = formatCodeDisplay(material.code);
 
@@ -1852,7 +1659,20 @@
           peer.on('open', () => {
             if (state.peer !== peer) return;
             setConnectionStatus('waiting', 'ČAKÁM NA ZARIADENIE');
+            addDiagLog(`Miestnosť ${formatCodeDisplay(material.code)} je online.`, 'ok');
             renderQrCode(material.code);
+          });
+
+          peer.on('disconnected', () => {
+            if (state.peer !== peer || state.intentionalDisconnect) return;
+            if (!state.authenticated && !peer.destroyed) {
+              addDiagLog('Signalizácia sa odpojila, obnovujem spojenie...', 'warn');
+              setTimeout(() => {
+                if (state.peer === peer && peer.disconnected && !peer.destroyed) {
+                  try { peer.reconnect(); } catch {}
+                }
+              }, 800);
+            }
           });
 
           peer.on('connection', (incomingConn) => {
@@ -1867,24 +1687,26 @@
             }
             console.error('PeerJS host error:', err);
             setConnectionStatus('error', 'CHYBA SIGNALIZÁCIE');
-            showToast(`Chyba spojenia: ${err.message || err.type}`, 'error');
+            addDiagLog(`Chyba signalizácie: ${err.type || err.message}`, 'err');
+            showToast(`Chyba signalizácie: ${err.message || err.type}`, 'error');
           });
         } catch (err) {
           console.error(err);
-          setConnectionStatus('error', 'CHYBA ŠIFROVANIA');
-          showToast('Nepodarilo sa inicializovať Web Crypto miestnosť.', 'error');
+          setConnectionStatus('error', 'CHYBA MIESTNOSTI');
+          addDiagLog(`Chyba inicializácie: ${err.message}`, 'err');
+          showToast('Nepodarilo sa vytvoriť miestnosť.', 'error');
         }
       }
 
       function handleHostIncomingConnection(incomingConn) {
-        // Ochrana: Maximálne 2 zariadenia v miestnosti (Hostiteľ + 1 hosť)
-        if (state.conn && state.conn.open) {
+        if (state.conn && state.conn.open && state.authenticated) {
           incomingConn.on('open', () => {
-            incomingConn.send(encodeAuthJson({
+            incomingConn.send({
+              __gtAuth: true,
               type: 'ERROR',
               code: 'ROOM_FULL',
               message: 'Miestnosť je už obsadená (max. 2 zariadenia).'
-            }));
+            });
             setTimeout(() => incomingConn.close(), 150);
           });
           return;
@@ -1892,21 +1714,28 @@
 
         if (state.failedAuthCount >= MAX_FAILED_AUTH) {
           incomingConn.on('open', () => {
-            incomingConn.send(encodeAuthJson({
+            incomingConn.send({
+              __gtAuth: true,
               type: 'ERROR',
               code: 'LOCKED',
-              message: 'Miestnosť bola zablokovaná pre opakované neplatné overenie.'
-            }));
+              message: 'Miestnosť bola uzamknutá po 3 neplatných pokusoch.'
+            });
             setTimeout(() => incomingConn.close(), 150);
           });
           return;
+        }
+
+        // Ukončíme prípadné predošlé nedokončené spojenie
+        if (state.conn && state.conn !== incomingConn) {
+          try { state.conn.close(); } catch {}
         }
 
         state.conn = incomingConn;
         state.authenticated = false;
         state.authNonce = randomHex(16);
 
-        setConnectionStatus('connecting', 'OVERUJEM PÁROVANIE...');
+        addDiagLog('Prichádzajúca požiadavka od druhého zariadenia...', 'ok');
+        setConnectionStatus('connecting', 'NASTAVUJEM WEBRTC...');
         attachConnectionEvents(incomingConn, true);
       }
 
@@ -1919,15 +1748,19 @@
 
         await stopQrScanner();
         cleanupConnectionOnly();
+        clearDiagLog();
 
         state.isHost = false;
+        state.intentionalDisconnect = false;
         setConnectionStatus('connecting', 'PRIPÁJAM SA...');
+        addDiagLog(`Pripájam sa ku kódu ${formatCodeDisplay(cleanCode)}...`);
 
         try {
           const material = await deriveRoomMaterial(cleanCode);
           state.roomCode = material.code;
+          state.authKeyBytes = material.authKeyBytes;
+          state.authKeyCrypto = material.authKeyCrypto;
           state.aesKey = material.aesKey;
-          state.authKey = material.authKey;
 
           const peer = createPeerInstance();
           state.peer = peer;
@@ -1935,14 +1768,24 @@
           clearTimeout(state.connectionWatchdog);
           state.connectionWatchdog = setTimeout(() => {
             if (!state.authenticated && state.peer === peer) {
+              const found = Array.from(state.iceCandidatesFound);
+              const hasRelay = found.includes('relay');
               setConnectionStatus('error', 'ČASOVÝ LIMIT SPOJENIA');
-              showToast('Nepodarilo sa nadviazať WebRTC spojenie. Skontrolujte kód alebo sieť (NAT/TURN).', 'error');
+              if (!hasRelay) {
+                addDiagLog('Vypršal čas na P2P spojenie (bez TURN relay). Skúste rovnakú Wi-Fi alebo hotspot.', 'err');
+                showToast('Spojenie sa nepodarilo nadviazať. Ak je mobil na 4G/5G a PC na Wi-Fi, zapnite rovnakú Wi-Fi alebo TURN server v Nastaveniach.', 'error');
+              } else {
+                addDiagLog('Vypršal časový limit spojenia.', 'err');
+                showToast('Časový limit spojenia vypršal. Obnovte kód a skúste znova.', 'error');
+              }
               cleanupConnectionOnly();
             }
-          }, 22000);
+          }, 25000);
 
           peer.on('open', () => {
             if (state.peer !== peer) return;
+            addDiagLog('Signalizácia OK. Hľadám hostiteľa...', 'ok');
+
             const conn = peer.connect(material.peerId, {
               reliable: true,
               serialization: 'binary'
@@ -1957,39 +1800,70 @@
             console.error('PeerJS client error:', err);
             if (err && err.type === 'peer-unavailable') {
               setConnectionStatus('error', 'ZARIADENIE NENÁJDENÉ');
-              showToast('Miestnosť s týmto kódom neexistuje alebo bola zatvorená.', 'error');
+              addDiagLog('Hostiteľ s týmto kódom nie je online (peer-unavailable).', 'err');
+              showToast('Zariadenie s týmto kódom nie je online. Kliknite na "Nový kód" na druhom zariadení.', 'error');
             } else {
               setConnectionStatus('error', 'CHYBA PRIPOJENIA');
+              addDiagLog(`Chyba PeerJS: ${err.type || err.message}`, 'err');
               showToast(`Chyba pripojenia: ${err.message || err.type}`, 'error');
             }
           });
         } catch (err) {
           console.error(err);
           setConnectionStatus('error', 'CHYBA');
-          showToast('Chyba pri príprave šifrovaného spojenia.', 'error');
+          addDiagLog(`Interná chyba: ${err.message}`, 'err');
+          showToast('Chyba pri príprave spojenia.', 'error');
         }
       }
 
       function attachConnectionEvents(conn, asHost) {
+        if (conn.peerConnection) {
+          monitorPeerConnectionIce(conn.peerConnection);
+        } else {
+          // PeerJS vytvára peerConnection mierne asynchrónne pri connect()
+          const checkPc = setInterval(() => {
+            if (state.conn !== conn) { clearInterval(checkPc); return; }
+            if (conn.peerConnection) {
+              clearInterval(checkPc);
+              monitorPeerConnectionIce(conn.peerConnection);
+            }
+          }, 50);
+          setTimeout(() => clearInterval(checkPc), 3000);
+        }
+
+        const sendChallengeFromHost = () => {
+          if (state.conn !== conn || !conn.open || state.authenticated) return;
+          conn.send({
+            __gtAuth: true,
+            type: 'AUTH_CHALLENGE',
+            nonce: state.authNonce
+          });
+        };
+
         conn.on('open', () => {
           if (state.conn !== conn) return;
-
-          if (conn.peerConnection) {
-            conn.peerConnection.addEventListener('iceconnectionstatechange', () => {
-              const iceState = conn.peerConnection.iceConnectionState;
-              if (iceState === 'failed' || iceState === 'disconnected') {
-                if (state.authenticated) {
-                  handleUnexpectedDisconnect('WebRTC spojenie bolo prerušené.');
-                }
-              }
-            });
-          }
+          addDiagLog('WebRTC DataChannel otvorený! Overujem kód...', 'ok');
+          setConnectionStatus('connecting', 'OVERUJEM KÓD...');
 
           if (asHost) {
-            conn.send(encodeAuthJson({
-              type: 'AUTH_CHALLENGE',
-              nonce: state.authNonce
-            }));
+            sendChallengeFromHost();
+            // Záložné zopakovanie výzvy pre prípad časového posunu otvorenia na druhej strane
+            clearInterval(state.authRetryTimer);
+            let retries = 0;
+            state.authRetryTimer = setInterval(() => {
+              if (state.authenticated || state.conn !== conn || !conn.open || retries >= 4) {
+                clearInterval(state.authRetryTimer);
+                return;
+              }
+              retries++;
+              sendChallengeFromHost();
+            }, 600);
+          } else {
+            conn.send({
+              __gtAuth: true,
+              type: 'AUTH_HELLO',
+              deviceName: state.settings.deviceName
+            });
           }
         });
 
@@ -2007,7 +1881,7 @@
             if (!state.authenticated) return;
 
             if (packet.payloadType === PAYLOAD_CONTROL) {
-              const msg = JSON.parse(new TextDecoder().decode(packet.body));
+              const msg = packet.parsedCtrl || JSON.parse(new TextDecoder().decode(packet.body));
               await handleControlMessage(msg);
             } else if (packet.payloadType === PAYLOAD_CHUNK) {
               await handleIncomingChunk(packet.body);
@@ -2019,13 +1893,16 @@
 
         conn.on('close', () => {
           if (state.conn === conn) {
+            clearInterval(state.authRetryTimer);
             handleUnexpectedDisconnect('Druhé zariadenie ukončilo spojenie.');
           }
         });
 
         conn.on('error', (err) => {
           if (state.conn === conn) {
+            clearInterval(state.authRetryTimer);
             console.error('DataConnection error:', err);
+            addDiagLog(`Chyba DataChannel: ${err.message || err}`, 'err');
             handleUnexpectedDisconnect('Došlo k sieťovej chybe prenosového kanála.');
           }
         });
@@ -2034,21 +1911,35 @@
       async function handleAuthPacket(conn, msg) {
         if (msg.type === 'ERROR') {
           clearTimeout(state.connectionWatchdog);
+          clearInterval(state.authRetryTimer);
+          addDiagLog(`Odmietnuté: ${msg.message}`, 'err');
           showToast(msg.message || 'Prístup do miestnosti bol odmietnutý.', 'error');
           setConnectionStatus('error', 'PRÍSTUP ODMIETNUTÝ');
           cleanupConnectionOnly();
           return;
         }
 
+        if (state.isHost && msg.type === 'AUTH_HELLO') {
+          if (!state.authenticated && conn.open) {
+            conn.send({
+              __gtAuth: true,
+              type: 'AUTH_CHALLENGE',
+              nonce: state.authNonce
+            });
+          }
+          return;
+        }
+
         if (state.isHost && msg.type === 'AUTH_RESPONSE') {
-          const valid = await verifyHmac(state.authKey, state.authNonce, msg.hmac);
+          const valid = await verifyHmac(state.authNonce, msg.hmac);
           if (!valid) {
             state.failedAuthCount += 1;
-            conn.send(encodeAuthJson({
+            conn.send({
+              __gtAuth: true,
               type: 'ERROR',
               code: 'AUTH_FAILED',
               message: 'Neplatný párovací kód.'
-            }));
+            });
             setTimeout(() => conn.close(), 120);
             if (state.failedAuthCount >= MAX_FAILED_AUTH) {
               showToast('Miestnosť uzamknutá po 3 neúspešných pokusoch. Generujem nový kód.', 'warn');
@@ -2059,34 +1950,44 @@
             return;
           }
 
-          const mutualSig = await signHmac(state.authKey, msg.clientNonce || '');
+          clearInterval(state.authRetryTimer);
+          const mutualSig = await signHmac(msg.clientNonce || '');
+          const useE2ee = Boolean(state.settings.e2ee && msg.canAes && HAS_SUBTLE_CRYPTO);
+          state.settings.e2ee = useE2ee;
+          dom.settingE2ee.checked = useE2ee;
+
           state.authenticated = true;
           state.remoteDeviceName = sanitizeFileName(msg.deviceName || 'Pripojené zariadenie');
-          conn.send(encodeAuthJson({
+          conn.send({
+            __gtAuth: true,
             type: 'AUTH_OK',
             hmac: mutualSig,
             deviceName: state.settings.deviceName,
-            e2ee: state.settings.e2ee
-          }));
+            e2ee: useE2ee
+          });
           onConnectionAuthenticated();
           return;
         }
 
         if (!state.isHost && msg.type === 'AUTH_CHALLENGE') {
-          const sig = await signHmac(state.authKey, msg.nonce || '');
+          if (state.authenticated) return;
+          const sig = await signHmac(msg.nonce || '');
           state.authNonce = randomHex(16);
-          conn.send(encodeAuthJson({
+          conn.send({
+            __gtAuth: true,
             type: 'AUTH_RESPONSE',
             hmac: sig,
             clientNonce: state.authNonce,
-            deviceName: state.settings.deviceName
-          }));
+            deviceName: state.settings.deviceName,
+            canAes: HAS_SUBTLE_CRYPTO && state.settings.e2ee
+          });
           return;
         }
 
         if (!state.isHost && msg.type === 'AUTH_OK') {
-          const mutualValid = await verifyHmac(state.authKey, state.authNonce, msg.hmac);
+          const mutualValid = await verifyHmac(state.authNonce, msg.hmac);
           if (!mutualValid) {
+            addDiagLog('Vzájomné overenie kódu zlyhalo.', 'err');
             showToast('Overenie identity druhého zariadenia zlyhalo.', 'error');
             cleanupConnectionOnly();
             return;
@@ -2094,18 +1995,18 @@
           clearTimeout(state.connectionWatchdog);
           state.authenticated = true;
           state.remoteDeviceName = sanitizeFileName(msg.deviceName || 'Hostiteľské zariadenie');
-          if (msg.e2ee === false) {
-            state.settings.e2ee = false;
-            dom.settingE2ee.checked = false;
-          }
+          state.settings.e2ee = Boolean(msg.e2ee && HAS_SUBTLE_CRYPTO);
+          dom.settingE2ee.checked = state.settings.e2ee;
           onConnectionAuthenticated();
         }
       }
 
       function onConnectionAuthenticated() {
         setConnectionStatus('connected', 'PRIPOJENÉ');
+        addDiagLog(`Spojenie úspešné s "${state.remoteDeviceName}"!`, 'ok');
+
         dom.remoteDeviceName.textContent = state.remoteDeviceName;
-        dom.encryptionStatusLabel.textContent = state.settings.e2ee
+        dom.encryptionStatusLabel.textContent = (state.settings.e2ee && HAS_SUBTLE_CRYPTO)
           ? 'Web Crypto AES-256-GCM + DTLS aktívne'
           : 'WebRTC DTLS šifrovanie aktívne';
 
@@ -2114,7 +2015,7 @@
         dom.btnDisconnect.classList.remove('hidden');
 
         enableTransferControls(true);
-        showToast(`Spojenie so zariadením "${state.remoteDeviceName}" bolo úspešne nadviazané!`, 'success');
+        showToast(`Spojenie so zariadením "${state.remoteDeviceName}" je aktívne!`, 'success');
       }
 
       function enableTransferControls(enabled) {
@@ -2145,7 +2046,7 @@
       function renderQrCode(code) {
         dom.qrContainer.innerHTML = '';
         if (typeof QRCode === 'undefined') {
-          renderQrPlaceholder('Knižnica QR kódu sa načítava...');
+          renderQrPlaceholder('QR knižnica sa nenačítala – použite 8-znakový kód nižšie.');
           return;
         }
         const url = buildPairingUrl(code);
@@ -2167,9 +2068,7 @@
             const pair = url.searchParams.get('pair');
             if (pair) return normalizeCode(pair);
           }
-        } catch {
-          // Nie je URL, skúsime ako surový kód
-        }
+        } catch {}
         return normalizeCode(text);
       }
 
@@ -2180,7 +2079,7 @@
         }
 
         if (typeof Html5Qrcode === 'undefined') {
-          showToast('QR skener sa ešte načítava, skúste o chvíľu.', 'warn');
+          showToast('QR skener sa nenačítal. Zadajte párovací kód ručne.', 'warn');
           return;
         }
 
@@ -2220,13 +2119,9 @@
       async function stopQrScanner() {
         if (state.qrScanner) {
           try {
-            if (state.scannerRunning) {
-              await state.qrScanner.stop();
-            }
+            if (state.scannerRunning) await state.qrScanner.stop();
             state.qrScanner.clear();
-          } catch {
-            // Ignorovať ak už zastavený
-          }
+          } catch {}
         }
         state.qrScanner = null;
         state.scannerRunning = false;
@@ -2245,13 +2140,55 @@
             dom.inputPairingCode.value = formatCodeDisplay(code);
             connectWithCode(code);
           } else {
-            showToast('Obrázok neobsahuje platný párovací kód GROOVE TRANSFER.', 'warn');
+            showToast('Obrázok neobsahuje platný párovací kód.', 'warn');
           }
         } catch {
           showToast('V obrázku sa nepodarilo rozpoznať QR kód.', 'error');
         } finally {
           try { fileScanner.clear(); } catch {}
           dom.qrImageFileInput.value = '';
+        }
+      }
+
+      /* ==========================================================================
+       * TEST SIETE (STUN / TURN) V NASTAVENIACH
+       * ========================================================================== */
+      async function runNetworkIceTest() {
+        dom.netTestResult.classList.add('visible');
+        dom.netTestResult.textContent = 'Testujem WebRTC ICE kandidátov (STUN / TURN)...';
+
+        const found = new Set();
+        let pc;
+        try {
+          pc = new RTCPeerConnection({ iceServers: buildIceServers() });
+          pc.createDataChannel('test');
+
+          pc.onicecandidate = (e) => {
+            if (e.candidate && e.candidate.candidate) {
+              const m = /typ\s+(host|srflx|prflx|relay)/.exec(e.candidate.candidate);
+              if (m) found.add(m[1]);
+            }
+          };
+
+          const offer = await pc.createOffer();
+          await pc.setLocalDescription(offer);
+
+          await new Promise(resolve => setTimeout(resolve, 2600));
+
+          const hasHost = found.has('host');
+          const hasSrflx = found.has('srflx');
+          const hasRelay = found.has('relay');
+
+          let summary = `Zistené trasy: ${found.size ? Array.from(found).join(', ') : 'žiadne'}\n`;
+          summary += `• Lokálna sieť (LAN host): ${hasHost ? 'OK' : 'Nedostupné'}\n`;
+          summary += `• Verejný STUN (srflx): ${hasSrflx ? 'OK' : 'Blokované sieťou'}\n`;
+          summary += `• TURN Relay (relay): ${hasRelay ? 'OK (funguje aj cez 4G/symetrický NAT)' : 'Nenastavený / nedostupný'}`;
+          dom.netTestResult.textContent = summary;
+          dom.netTestResult.style.whiteSpace = 'pre-line';
+        } catch (err) {
+          dom.netTestResult.textContent = `Chyba testu siete: ${err.message}`;
+        } finally {
+          if (pc) try { pc.close(); } catch {}
         }
       }
 
@@ -2287,7 +2224,7 @@
           }
 
           projectedSessionBytes += file.size;
-          const transfer = {
+          state.outgoingQueue.push({
             transferId: state.nextTransferId++,
             direction: 'out',
             file,
@@ -2304,8 +2241,7 @@
             lastSampleBytes: 0,
             resolveAck: null,
             rejectAck: null
-          };
-          state.outgoingQueue.push(transfer);
+          });
           addedCount++;
         }
 
@@ -2347,7 +2283,6 @@
         const chunkSize = Number(state.settings.chunkSize) || 65536;
         const totalChunks = Math.ceil(transfer.size / chunkSize);
 
-        // Odoslanie hlavičky súboru a čakanie na potvrdenie prijatia
         const ackPromise = new Promise((resolve, reject) => {
           transfer.resolveAck = resolve;
           transfer.rejectAck = reject;
@@ -2393,7 +2328,6 @@
             const arrayBuf = await slice.arrayBuffer();
             const chunkBytes = new Uint8Array(arrayBuf);
 
-            // Rámec: [1B PAYLOAD_CHUNK][4B transferId][4B chunkIndex][data]
             const inner = new Uint8Array(9 + chunkBytes.byteLength);
             const view = new DataView(inner.buffer);
             view.setUint8(0, PAYLOAD_CHUNK);
@@ -2402,20 +2336,18 @@
             inner.set(chunkBytes, 9);
 
             const frame = await packEncryptedFrame(inner);
-
-            // Kontrola spätného tlaku WebRTC DataChannel
             await waitForBufferDrain(state.conn.dataChannel);
 
             if (transfer.cancelled) throw new Error('CANCELLED_BY_USER');
             if (!state.conn || !state.conn.open) throw new Error('CONNECTION_LOST');
 
+            // Posiela sa vždy ArrayBuffer (kompatibilné aj s iOS Safari)
             state.conn.send(frame);
 
             offset = end;
             chunkIndex++;
             transfer.bytesRead = offset;
 
-            // Výpočet reálne odoslaných bajtov mimo neodoslaného bufferu
             const dcBuffered = state.conn.dataChannel ? state.conn.dataChannel.bufferedAmount : 0;
             const drainedBytes = Math.max(transfer.bytesConfirmed, Math.max(0, offset - dcBuffered));
 
@@ -2433,7 +2365,6 @@
             totalChunks
           });
 
-          // Počkáme na potvrdenie prijímateľa, že všetky bloky boli uložené
           await completionPromise;
 
           transfer.bytesConfirmed = transfer.size;
@@ -2467,16 +2398,13 @@
         }
 
         const remainingBytes = transfer.size - clamped;
-        transfer.etaSeconds = transfer.speedBps > 1024
-          ? remainingBytes / transfer.speedBps
-          : Infinity;
+        transfer.etaSeconds = transfer.speedBps > 1024 ? remainingBytes / transfer.speedBps : Infinity;
       }
 
       /* ==========================================================================
-       * PRIJÍMANIE SÚBOROV (OPFS STREAMING ALEBO BLOB FALLBACK)
+       * PRIJÍMANIE SÚBOROV (OPFS STREAMING + BLOB FALLBACK)
        * ========================================================================== */
       async function createIncomingStorageWriter(transferId, fileName, mimeType) {
-        // Pokus o streamovanie priamo do OPFS (Origin Private File System) bez zaťaženia RAM
         try {
           if (
             navigator.storage &&
@@ -2490,12 +2418,7 @@
             const writable = await handle.createWritable();
             return {
               kind: 'opfs',
-              opfsName,
-              handle,
-              writable,
-              async write(uint8) {
-                await writable.write(uint8);
-              },
+              async write(uint8) { await writable.write(uint8); },
               async finalize() {
                 await writable.close();
                 const file = await handle.getFile();
@@ -2511,27 +2434,20 @@
             };
           }
         } catch (err) {
-          console.warn('OPFS createWritable nedostupné, použijem pamäťový Blob fallback:', err);
+          console.warn('OPFS nedostupné, použitý Blob fallback:', err);
         }
 
-        // Fallback: ukladanie blokov v pamäti prehliadača
         const chunks = [];
         return {
           kind: 'memory',
-          async write(uint8) {
-            chunks.push(new Uint8Array(uint8));
-          },
+          async write(uint8) { chunks.push(new Uint8Array(uint8)); },
           async finalize() {
             const blob = new Blob(chunks, { type: mimeType || 'application/octet-stream' });
             chunks.length = 0;
             return blob;
           },
-          async abort() {
-            chunks.length = 0;
-          },
-          async disposeFile() {
-            chunks.length = 0;
-          }
+          async abort() { chunks.length = 0; },
+          async disposeFile() { chunks.length = 0; }
         };
       }
 
@@ -2543,20 +2459,12 @@
             const safeName = sanitizeFileName(msg.name);
 
             if (!Number.isFinite(fileSize) || fileSize <= 0 || fileSize > MAX_FILE_BYTES) {
-              await sendControlMessage({
-                type: 'FILE_REJECT',
-                transferId,
-                reason: 'Súbor presahuje maximálny limit 2 GB.'
-              });
+              await sendControlMessage({ type: 'FILE_REJECT', transferId, reason: 'Súbor presahuje maximálny limit 2 GB.' });
               return;
             }
 
             if (state.sessionTotalBytes + fileSize > MAX_SESSION_BYTES) {
-              await sendControlMessage({
-                type: 'FILE_REJECT',
-                transferId,
-                reason: 'Prekročený limit relácie 10 GB.'
-              });
+              await sendControlMessage({ type: 'FILE_REJECT', transferId, reason: 'Prekročený limit relácie 10 GB.' });
               return;
             }
 
@@ -2584,7 +2492,6 @@
 
             state.incomingTransfers.set(transferId, incoming);
             renderActiveTransfers();
-
             await sendControlMessage({ type: 'FILE_ACCEPT', transferId });
             break;
           }
@@ -2605,8 +2512,7 @@
 
           case 'PROGRESS_ACK': {
             if (state.activeOutgoing && state.activeOutgoing.transferId === msg.transferId) {
-              const now = performance.now();
-              updateTransferMetrics(state.activeOutgoing, Number(msg.receivedBytes) || 0, now);
+              updateTransferMetrics(state.activeOutgoing, Number(msg.receivedBytes) || 0, performance.now());
               updateTransferDomRow(state.activeOutgoing);
             }
             break;
@@ -2616,7 +2522,6 @@
             const incoming = state.incomingTransfers.get(Number(msg.transferId));
             if (!incoming || incoming.cancelled) return;
 
-            // Počkáme na dokončenie všetkých zápisov na disk/pamäť
             await incoming.writeQueue;
             if (incoming.cancelled) return;
 
@@ -2629,10 +2534,7 @@
             state.sessionTotalBytes += incoming.size;
             updateSessionUsageUi();
 
-            await sendControlMessage({
-              type: 'FILE_COMPLETE_ACK',
-              transferId: incoming.transferId
-            });
+            await sendControlMessage({ type: 'FILE_COMPLETE_ACK', transferId: incoming.transferId });
 
             state.incomingTransfers.delete(incoming.transferId);
             addHistoryEntry(incoming, 'done', '', url, incoming.writer);
@@ -2694,10 +2596,7 @@
         const incoming = state.incomingTransfers.get(transferId);
         if (!incoming || incoming.cancelled) return;
 
-        if (chunkIndex !== incoming.expectedChunkIndex) {
-          console.warn(`Neočakávaný index bloku: prišiel ${chunkIndex}, očakávaný ${incoming.expectedChunkIndex}`);
-          return;
-        }
+        if (chunkIndex !== incoming.expectedChunkIndex) return;
         incoming.expectedChunkIndex++;
 
         if (incoming.bytesConfirmed + chunkPayload.byteLength > incoming.size) {
@@ -2723,16 +2622,11 @@
 
         if (incoming.bytesConfirmed - incoming.lastAckSentBytes >= 512 * 1024 || incoming.bytesConfirmed === incoming.size) {
           incoming.lastAckSentBytes = incoming.bytesConfirmed;
-          sendControlMessage({
-            type: 'PROGRESS_ACK',
-            transferId,
-            receivedBytes: incoming.bytesConfirmed
-          });
+          sendControlMessage({ type: 'PROGRESS_ACK', transferId, receivedBytes: incoming.bytesConfirmed });
         }
       }
 
       async function cancelTransfer(transferId) {
-        // Odosielaný aktívny prenos
         if (state.activeOutgoing && state.activeOutgoing.transferId === transferId) {
           state.activeOutgoing.cancelled = true;
           if (state.activeOutgoing.rejectAck) state.activeOutgoing.rejectAck(new Error('CANCELLED_BY_USER'));
@@ -2742,7 +2636,6 @@
           return;
         }
 
-        // Odosielaný vo fronte
         const idx = state.outgoingQueue.findIndex(t => t.transferId === transferId);
         if (idx !== -1) {
           const item = state.outgoingQueue.splice(idx, 1)[0];
@@ -2752,7 +2645,6 @@
           return;
         }
 
-        // Prijímaný prenos
         const incoming = state.incomingTransfers.get(transferId);
         if (incoming) {
           incoming.cancelled = true;
@@ -2973,6 +2865,7 @@
        * ========================================================================== */
       function cleanupConnectionOnly() {
         clearTimeout(state.connectionWatchdog);
+        clearInterval(state.authRetryTimer);
         state.authenticated = false;
         state.authNonce = '';
         state.failedAuthCount = 0;
@@ -2988,12 +2881,12 @@
         }
 
         state.roomCode = '';
+        state.authKeyBytes = null;
+        state.authKeyCrypto = null;
         state.aesKey = null;
-        state.authKey = null;
       }
 
       async function wipeRoomAndSessionData() {
-        // Zrušenie aktívnych prenosov
         if (state.activeOutgoing) {
           state.activeOutgoing.cancelled = true;
           if (state.activeOutgoing.rejectAck) state.activeOutgoing.rejectAck(new Error('DISCONNECTED'));
@@ -3009,7 +2902,6 @@
         }
         state.incomingTransfers.clear();
 
-        // Uvoľnenie stiahnutých URL a OPFS dočasných súborov
         for (const item of state.history) {
           if (item.writerRef && typeof item.writerRef.disposeFile === 'function') {
             try { await item.writerRef.disposeFile(); } catch {}
@@ -3036,6 +2928,7 @@
 
       async function handleUnexpectedDisconnect(reasonMessage) {
         if (!state.peer && !state.conn) return;
+        state.intentionalDisconnect = true;
         showToast(reasonMessage, 'warn');
         await wipeRoomAndSessionData();
         setConnectionStatus('disconnected', 'ODPOJENÉ');
@@ -3045,10 +2938,9 @@
       }
 
       async function userDisconnect() {
+        state.intentionalDisconnect = true;
         if (state.conn && state.conn.open && state.authenticated) {
-          try {
-            await sendControlMessage({ type: 'DISCONNECT_NOTICE' });
-          } catch {}
+          try { await sendControlMessage({ type: 'DISCONNECT_NOTICE' }); } catch {}
         }
         await wipeRoomAndSessionData();
         setConnectionStatus('disconnected', 'ODPOJENÉ');
@@ -3091,13 +2983,16 @@
           if (!state.authenticated && state.isHost) {
             cleanupConnectionOnly();
             setConnectionStatus('disconnected', 'PRIPRAVENÉ NA PRIPOJENIE');
+            clearDiagLog();
+            addDiagLog('Zadajte párovací kód alebo naskenujte QR kód.');
           }
         }
       }
 
       function openSettingsModal() {
         dom.settingDeviceName.value = state.settings.deviceName;
-        dom.settingE2ee.checked = state.settings.e2ee;
+        dom.settingE2ee.checked = state.settings.e2ee && HAS_SUBTLE_CRYPTO;
+        dom.settingE2ee.disabled = !HAS_SUBTLE_CRYPTO;
         dom.settingAutoDownload.checked = state.settings.autoDownload;
         dom.settingChunkSize.value = String(state.settings.chunkSize);
         dom.settingTurnUrl.value = state.settings.turnUrl;
@@ -3108,7 +3003,7 @@
 
       function saveSettings() {
         state.settings.deviceName = sanitizeFileName(dom.settingDeviceName.value || detectDefaultDeviceName());
-        state.settings.e2ee = dom.settingE2ee.checked;
+        state.settings.e2ee = HAS_SUBTLE_CRYPTO && dom.settingE2ee.checked;
         state.settings.autoDownload = dom.settingAutoDownload.checked;
         state.settings.chunkSize = Number(dom.settingChunkSize.value) || 65536;
         state.settings.turnUrl = dom.settingTurnUrl.value.trim();
@@ -3116,12 +3011,7 @@
         state.settings.turnPass = dom.settingTurnPass.value;
 
         try {
-          localStorage.setItem('groove_transfer_prefs', JSON.stringify({
-            deviceName: state.settings.deviceName,
-            e2ee: state.settings.e2ee,
-            autoDownload: state.settings.autoDownload,
-            chunkSize: state.settings.chunkSize
-          }));
+          localStorage.setItem('groove_transfer_prefs', JSON.stringify(state.settings));
         } catch {}
 
         dom.settingsModal.classList.remove('open');
@@ -3134,11 +3024,12 @@
           if (!raw) return;
           const parsed = JSON.parse(raw);
           if (parsed.deviceName) state.settings.deviceName = parsed.deviceName;
-          if (typeof parsed.e2ee === 'boolean') state.settings.e2ee = parsed.e2ee;
+          if (typeof parsed.e2ee === 'boolean') state.settings.e2ee = parsed.e2ee && HAS_SUBTLE_CRYPTO;
           if (typeof parsed.autoDownload === 'boolean') state.settings.autoDownload = parsed.autoDownload;
-          if ([16384, 65536, 131072].includes(Number(parsed.chunkSize))) {
-            state.settings.chunkSize = Number(parsed.chunkSize);
-          }
+          if ([16384, 65536, 131072].includes(Number(parsed.chunkSize))) state.settings.chunkSize = Number(parsed.chunkSize);
+          if (typeof parsed.turnUrl === 'string') state.settings.turnUrl = parsed.turnUrl;
+          if (typeof parsed.turnUser === 'string') state.settings.turnUser = parsed.turnUser;
+          if (typeof parsed.turnPass === 'string') state.settings.turnPass = parsed.turnPass;
         } catch {}
       }
 
@@ -3189,9 +3080,7 @@
 
         dom.btnToggleScanner.addEventListener('click', toggleQrScanner);
         dom.qrImageFileInput.addEventListener('change', (e) => {
-          if (e.target.files && e.target.files[0]) {
-            scanQrFromFile(e.target.files[0]);
-          }
+          if (e.target.files && e.target.files[0]) scanQrFromFile(e.target.files[0]);
         });
 
         dom.btnDisconnect.addEventListener('click', userDisconnect);
@@ -3223,9 +3112,7 @@
           if (state.authenticated) dom.dropzone.classList.add('dragover');
         });
 
-        dom.dropzone.addEventListener('dragleave', () => {
-          dom.dropzone.classList.remove('dragover');
-        });
+        dom.dropzone.addEventListener('dragleave', () => dom.dropzone.classList.remove('dragover'));
 
         dom.dropzone.addEventListener('drop', (e) => {
           e.preventDefault();
@@ -3255,6 +3142,15 @@
           if (e.target === dom.settingsModal) dom.settingsModal.classList.remove('open');
         });
         dom.btnSaveSettings.addEventListener('click', saveSettings);
+        dom.btnTestNetwork.addEventListener('click', runNetworkIceTest);
+
+        // Automatické obnovenie signalizácie pri prebudení telefónu
+        document.addEventListener('visibilitychange', () => {
+          if (document.visibilityState === 'visible' && state.peer && state.peer.disconnected && !state.peer.destroyed && !state.intentionalDisconnect) {
+            addDiagLog('Obrazovka prebudená – obnovujem signalizáciu...', 'warn');
+            try { state.peer.reconnect(); } catch {}
+          }
+        });
 
         window.addEventListener('beforeunload', (e) => {
           if (state.activeOutgoing || state.incomingTransfers.size > 0) {
@@ -3265,16 +3161,14 @@
 
         window.addEventListener('pagehide', () => {
           if (state.conn && state.conn.open && state.authenticated) {
-            try {
-              state.conn.send(encodeAuthJson({ type: 'ERROR', code: 'BYE', message: 'Peer closed' }));
-            } catch {}
+            try { state.conn.send({ __gtAuth: true, type: 'ERROR', code: 'BYE', message: 'Peer closed' }); } catch {}
           }
           cleanupConnectionOnly();
         });
       }
 
       function bootstrap() {
-        if (!window.isSecureContext || !window.crypto || !window.crypto.subtle) {
+        if (!HAS_SUBTLE_CRYPTO) {
           dom.httpsWarning.classList.add('visible');
         }
 
@@ -3282,8 +3176,10 @@
         initEventListeners();
         updateSessionUsageUi();
 
+        let attempts = 0;
         const waitForDeps = setInterval(() => {
-          if (typeof Peer !== 'undefined' && typeof QRCode !== 'undefined') {
+          attempts++;
+          if (typeof Peer !== 'undefined') {
             clearInterval(waitForDeps);
 
             const params = new URLSearchParams(window.location.search);
@@ -3297,6 +3193,11 @@
             } else {
               switchMode('send');
             }
+          } else if (attempts > 160) {
+            clearInterval(waitForDeps);
+            setConnectionStatus('error', 'CHÝBA PEERJS');
+            addDiagLog('Nepodarilo sa načítať PeerJS zo žiadneho CDN (skontrolujte internet/adblock).', 'err');
+            showToast('Nepodarilo sa načítať komunikačnú knižnicu PeerJS. Skontrolujte adblocker alebo internet.', 'error');
           }
         }, 60);
       }
